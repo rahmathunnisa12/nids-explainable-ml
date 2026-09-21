@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Datasets
+data/
+data/processed/
+
+# Large trained models
+models/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Temporary files
+*.tmp
+*.log

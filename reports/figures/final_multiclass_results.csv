@@ -1,0 +1,3 @@
+Model,Accuracy,Precision,Recall,F1_Score
+Original Multiclass Random Forest,69.14,85.79,69.14,74.17
+Improved Multiclass Random Forest,74.99,83.74,74.99,78.42
