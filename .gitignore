@@ -63,3 +63,8 @@ key.properties
 /nids-explainable-ml/
 
 # Models and datasets are managed by Git LFS
+
+/models/
+/data/
+*.pkl
+*.joblib
