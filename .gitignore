@@ -20,3 +20,71 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+# Authentication and private data
+.nids_secret
+.env
+dashboard/users.db
+dashboard/users.db-*
+*.db-journal
+
+# Python environments
+.venv/
+.venv312/
+__pycache__/
+*.pyc
+# Python virtual environments
+.venv/
+.venv312/
+venv/
+__pycache__/
+*.pyc
+
+# Private credentials
+.nids_secret
+.env
+.env.*
+*.pem
+*.key
+
+# Private databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Backup folders and files
+dashboard_before_*/
+dashboard_*backup*/
+dashboard_recovery_*/
+android_app_old/
+*_backup.*
+*_before_*.*
+
+# ZIP files
+*.zip
+
+# Flutter generated files
+.dart_tool/
+.gradle/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+local.properties
+key.properties
+*.jks
+*.keystore
+
+# IDE settings
+.idea/
+.vscode/
+
+# Large models and datasets (temporary)
+models/
+data/
+*.pkl
+*.joblib
+
+# Temporary files
+*.log
+*.tmp
+/dashboard_safe_ui_*/

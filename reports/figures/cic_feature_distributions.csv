@@ -1,0 +1,73 @@
+File,UNSW_Feature,CIC_Feature,Mean,Std,Min,Max,Missing
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,dur,Flow Duration,16241648.528131299,31524374.231940415,-1.0,119999937.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,939.4633458105384,3249.4034840923896,0.0,183012.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,5960.4774546501585,39218.33744613414,0.0,5172346.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,spkts,Total Fwd Packets,4.874916387959866,15.422873551647713,1.0,1932.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,dpkts,Total Backward Packets,4.572774590799353,21.75535579690998,0.0,2942.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,swin,Init_Win_bytes_forward,4247.436922190967,8037.781019131721,-1.0,65535.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,601.0486345212519,4319.720338930881,-1.0,65535.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,smean,Avg Fwd Segment Size,164.82671500740435,504.8929645373613,0.0,3867.0,0
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,890.5368490131426,1120.3249207798242,0.0,5800.5,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,dur,Flow Duration,5379330.607438204,21923643.86847503,-13.0,119999949.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,233.40766650259891,1865.523599706954,0.0,232349.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,2707.246796315108,50977.83189782058,0.0,7150819.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,spkts,Total Fwd Packets,3.473283135579316,19.5151310019772,1.0,3119.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,dpkts,Total Backward Packets,3.5204997434259444,28.288915638257347,0.0,3635.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,swin,Init_Win_bytes_forward,11145.127075719018,14274.278653830857,-1.0,65535.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,1155.0999766116167,6645.329411690513,-1.0,65535.0,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,smean,Avg Fwd Segment Size,24.138687837676173,78.38154179483027,0.0,3412.938776,0
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,76.47301257234443,204.1528646994161,0.0,2442.523124,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,dur,Flow Duration,11644985.209822387,30700844.39557062,-12.0,119999993.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,599.9468364104631,7924.198182420694,0.0,1235152.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,28385.646537509227,3314537.9019425223,0.0,627000000.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,spkts,Total Fwd Packets,13.826548292703356,1097.7555329347097,1.0,207964.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,dpkts,Total Backward Packets,16.413713860955962,1479.792387146192,0.0,284602.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,swin,Init_Win_bytes_forward,6138.222589814325,13814.454062164146,-1.0,65535.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,2135.183135897986,9243.552825703773,-1.0,65535.0,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,smean,Avg Fwd Segment Size,51.877418444219764,117.0318447569909,0.0,5940.857143,0
+Friday-WorkingHours-Morning.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,166.59234252753012,275.5030110553876,0.0,3787.339614,0
+Monday-WorkingHours.pcap_ISCX.csv,dur,Flow Duration,10389271.161264572,28751954.380539287,-1.0,119999987.0,0
+Monday-WorkingHours.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,532.4195498171415,6228.642389821855,0.0,1323378.0,0
+Monday-WorkingHours.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,17898.405674085425,2675469.5460472046,0.0,655453030.0,0
+Monday-WorkingHours.pcap_ISCX.csv,spkts,Total Fwd Packets,10.390315105355922,892.4127910937714,1.0,219759.0,0
+Monday-WorkingHours.pcap_ISCX.csv,dpkts,Total Backward Packets,11.517104533154185,1173.3187879280697,0.0,291922.0,0
+Monday-WorkingHours.pcap_ISCX.csv,swin,Init_Win_bytes_forward,9079.723966726928,18175.30523670528,-1.0,65535.0,0
+Monday-WorkingHours.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,3055.8755675406383,10137.092146731913,-1.0,65535.0,0
+Monday-WorkingHours.pcap_ISCX.csv,smean,Avg Fwd Segment Size,50.74407841574988,91.96471257067014,0.0,4638.9234693878,0
+Monday-WorkingHours.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,164.76933693042852,276.98774277886537,0.0,2976.3218390805,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,dur,Flow Duration,8974451.3222223,27536815.81498727,-2.0,119999936.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,566.2162147178467,26053.49543520241,0.0,12900000.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,6162.1791706225185,189739.95627465585,0.0,63600000.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,spkts,Total Fwd Packets,6.22974892758886,74.58781689195744,1.0,22673.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,dpkts,Total Backward Packets,6.221595830936723,111.39954664696397,0.0,44553.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,swin,Init_Win_bytes_forward,5589.631211841914,13016.620265661051,-1.0,65535.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,1589.8648554064075,7864.710939547595,-1.0,65535.0,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,smean,Avg Fwd Segment Size,41.6731542557517,118.94141501940761,0.0,4317.097561,0
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,133.06593403434124,270.6408309293011,0.0,2966.952381,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,dur,Flow Duration,12463538.009321108,31938524.09660821,-1.0,119999993.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,556.9859479004026,7710.430659957146,0.0,1197199.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,31831.472001455688,3460816.1071837996,0.0,627000000.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,spkts,Total Fwd Packets,15.124619935902704,1123.107755594473,1.0,200755.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,dpkts,Total Backward Packets,18.02227557141683,1494.492871449626,0.0,270686.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,swin,Init_Win_bytes_forward,6239.507073007525,13396.954153765626,-1.0,65535.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,2412.5682119671765,9618.792194802572,-1.0,65535.0,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,smean,Avg Fwd Segment Size,48.23324971667354,94.94782070756459,0.0,4183.057143,0
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,160.12258780559077,274.4166065628621,0.0,3494.917198,0
+Tuesday-WorkingHours.pcap_ISCX.csv,dur,Flow Duration,10779438.83366337,29556285.854017895,-4.0,119999977.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,530.2105429583166,5676.904047554076,0.0,2428415.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,21863.237227775175,2625767.9851113926,0.0,627000000.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,spkts,Total Fwd Packets,11.800472742196277,867.0724284994527,1.0,206446.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,dpkts,Total Backward Packets,13.907212009625283,1172.1615474278,0.0,276072.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,swin,Init_Win_bytes_forward,7408.452460031082,15609.495613803088,-1.0,65535.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,2792.060604293701,9744.606180983676,-1.0,65535.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,smean,Avg Fwd Segment Size,48.52848938678995,113.19502143900243,0.0,4672.0,0
+Tuesday-WorkingHours.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,170.37122474929055,311.3567003177127,0.0,3735.736842,0
+Wednesday-workingHours.pcap_ISCX.csv,dur,Flow Duration,28001680.746361718,42766802.197003104,-1.0,119999998.0,0
+Wednesday-workingHours.pcap_ISCX.csv,sbytes,Total Length of Fwd Packets,555.0930456487124,6163.663069565682,0.0,1224076.0,0
+Wednesday-workingHours.pcap_ISCX.csv,dbytes,Total Length of Bwd Packets,16996.44408209579,2241175.236995233,0.0,627000000.0,0
+Wednesday-workingHours.pcap_ISCX.csv,spkts,Total Fwd Packets,9.556261485802718,747.1978142011129,1.0,203943.0,0
+Wednesday-workingHours.pcap_ISCX.csv,dpkts,Total Backward Packets,10.214078761027453,984.2046326239514,0.0,272353.0,0
+Wednesday-workingHours.pcap_ISCX.csv,swin,Init_Win_bytes_forward,5299.6712559350835,11869.737393666343,-1.0,65535.0,0
+Wednesday-workingHours.pcap_ISCX.csv,dwin,Init_Win_bytes_backward,1476.6430779136224,7315.272620919323,-1.0,65535.0,0
+Wednesday-workingHours.pcap_ISCX.csv,smean,Avg Fwd Segment Size,60.555439666753394,157.64379415396905,0.0,4640.757576,0
+Wednesday-workingHours.pcap_ISCX.csv,dmean,Avg Bwd Segment Size,551.9408414006822,797.449563605109,0.0,4370.686524,0

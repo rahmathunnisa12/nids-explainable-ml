@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sign In | NIDS Security</title>
+
+    <link rel="stylesheet" href="/auth.css">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-left">
+
+            <div class="brand">
+                <div class="brand-logo">&#10022;</div>
+                <span>NIDS Security</span>
+            </div>
+
+            <div class="form-container">
+
+                <div class="form-heading">
+                    <h1>Welcome Back</h1>
+
+                    <p>
+                        Sign in to your intelligent
+                        security dashboard.
+                    </p>
+                </div>
+
+                <form id="login-form">
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                maxlength="128"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="auth-message"
+                        class="auth-message"
+                        role="alert"
+                    ></div>
+
+                    <button
+                        type="submit"
+                        class="submit-btn"
+                        id="submit-btn"
+                    >
+                        Sign In
+                    </button>
+
+                </form>
+
+                <p class="switch-page">
+
+                    Don't have an account?
+
+                    <a href="/signup">
+                        Create Account
+                    </a>
+
+                </p>
+
+            </div>
+
+            <footer class="auth-footer">
+
+                <span>
+                    &copy; 2026 NIDS Security
+                </span>
+
+                <span>AI-Powered Security</span>
+
+            </footer>
+
+        </section>
+
+        <section class="auth-right">
+
+            <div class="decorative-circle"></div>
+
+            <div class="showcase">
+
+                <div class="showcase-label">
+                    INTELLIGENT CYBERSECURITY
+                </div>
+
+                <h2>
+                    Stay ahead of network threats.
+                </h2>
+
+                <p>
+                    Detect intrusions, analyze attack
+                    patterns and understand AI-powered
+                    security decisions.
+                </p>
+
+                <div class="preview-dashboard">
+
+                    <div class="preview-header">
+                        <strong>Security Overview</strong>
+                        <span>Model Evaluation</span>
+                    </div>
+
+                    <div class="preview-stats">
+
+                        <div class="preview-stat purple">
+                            <span>Model Accuracy</span>
+                            <h3>89.25%</h3>
+                        </div>
+
+                        <div class="preview-stat">
+                            <span>Test Records</span>
+                            <h3>82,332</h3>
+                        </div>
+
+                    </div>
+
+                    <div class="preview-chart">
+
+                        <strong>
+                            Network Traffic Distribution
+                        </strong>
+
+                        <div class="chart-content">
+
+                            <div class="donut-chart">
+                                <div>55.06%</div>
+                            </div>
+
+                            <div class="chart-legend">
+
+                                <p>
+                                    <span class="dot attack"></span>
+                                    Attack: 55.06%
+                                </p>
+
+                                <p>
+                                    <span class="dot normal"></span>
+                                    Normal: 44.94%
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Random Forest</span>
+                        <strong>Trained Model</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Explainable AI</span>
+                        <strong>SHAP &amp; LIME</strong>
+                    </div>
+
+                </div>
+
+                <div class="showcase-footer">
+                    AI-ML Based Intrusion Detection System
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="/auth.js" defer></script>
+
+</body>
+
+</html>

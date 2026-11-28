@@ -1,32 +1,70 @@
 import pandas as pd
 import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 from lime.lime_tabular import LimeTabularExplainer
-import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+REPORT_DIR = BASE_DIR / "reports" / "figures"
+
+REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 print("Loading data and model...")
 
-# Load training and test data
-X_train = pd.read_csv("data/processed/X_train.csv")
-X_test = pd.read_csv("data/processed/X_test.csv")
+# Load a limited training dataset
+X_train = pd.read_csv(
+    BASE_DIR / "data/processed/X_train.csv",
+    nrows=5000
+)
+
+X_test = pd.read_csv(
+    BASE_DIR / "data/processed/X_test.csv"
+)
 
 # Load Random Forest model
-model = joblib.load("models/random_forest.pkl")
+model = joblib.load(
+    BASE_DIR / "models/random_forest.pkl"
+)
+
+# Match the model's feature order
+feature_names = list(model.feature_names_in_)
+
+X_train = X_train[feature_names]
+X_test = X_test[feature_names]
 
 print("X_train shape:", X_train.shape)
 print("X_test shape:", X_test.shape)
 print("Model loaded successfully!")
 
+class_names = [
+    "Attack" if label == 1 else "Normal"
+    for label in model.classes_
+]
+
+attack_index = list(model.classes_).index(1)
+
 # Create LIME explainer
 explainer = LimeTabularExplainer(
     X_train.values,
-    feature_names=X_train.columns.tolist(),
-    class_names=["Normal", "Attack"],
+    feature_names=feature_names,
+    class_names=class_names,
     mode="classification",
     random_state=42
 )
 
-# Select one test sample
+# Preserve feature names during prediction
+def predict_proba(values):
+    frame = pd.DataFrame(
+        values,
+        columns=feature_names
+    )
+    return model.predict_proba(frame)
+
+# Select test record
 sample_index = 0
 sample = X_test.iloc[sample_index].values
 
@@ -36,38 +74,43 @@ print("Sample index:", sample_index)
 # Generate explanation
 explanation = explainer.explain_instance(
     sample,
-    model.predict_proba,
-    num_features=10
+    predict_proba,
+    labels=(attack_index,),
+    num_features=10,
+    num_samples=5000
 )
 
 print("LIME explanation completed!")
 
-# Create output folder
-os.makedirs("reports/figures", exist_ok=True)
+# Save HTML report
+html_file = REPORT_DIR / "lime_explanation_new.html"
 
-# Save explanation as HTML
-html_file = "reports/figures/lime_explanation.html"
-explanation.save_to_file(html_file)
+explanation.save_to_file(
+    str(html_file),
+    labels=(attack_index,)
+)
 
-print("LIME explanation saved:")
+print("LIME HTML saved:")
 print(html_file)
 
-# Save explanation as image
-plt.figure(figsize=(10, 6))
+# Save explanation image
+fig = explanation.as_pyplot_figure(
+    label=attack_index
+)
 
-fig = explanation.as_pyplot_figure()
+fig.set_size_inches(10, 6)
+fig.tight_layout()
 
-plt.tight_layout()
+image_file = REPORT_DIR / "lime_explanation_new.png"
 
-image_file = "reports/figures/lime_explanation.png"
-
-plt.savefig(
-    image_file,
-    dpi=300,
+fig.savefig(
+    str(image_file),
+    format="png",
+    dpi=150,
     bbox_inches="tight"
 )
 
-plt.close()
+plt.close(fig)
 
 print("LIME image saved:")
 print(image_file)

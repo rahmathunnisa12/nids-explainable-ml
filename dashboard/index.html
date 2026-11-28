@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NIDS | Security Intelligence Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">N</div>
+
+            <div>
+                <h2>NIDS</h2>
+                <p>SECURITY INTELLIGENCE</p>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <button class="nav-item active" data-page="overview">
+                <span>◈</span> Overview
+            </button>
+
+            <button class="nav-item" data-page="detection">
+                <span>⌕</span> Intrusion Detection
+            </button>
+
+            <button class="nav-item" data-page="performance">
+                <span>▥</span> Model Performance
+            </button>
+
+            <button class="nav-item" data-page="explain">
+                <span>✳</span> Explainable AI
+            </button>
+
+            <button class="nav-item" data-page="traffic">
+                <span>⇄</span> Traffic Analytics
+            </button>
+
+            <button class="nav-item" data-page="history">
+                <span>◷</span> Prediction History
+            </button>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="security-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Detection Engine</strong>
+                    <p id="server-status">Checking connection...</p>
+                </div>
+            </div>
+
+            <p class="sidebar-footer">Explainable ML-Based NIDS</p>
+        </div>
+<!-- AUTHENTICATED USER PROFILE -->
+
+<div class="user-profile-card">
+
+    <div class="user-profile-info">
+
+        <div class="user-avatar" id="user-avatar">
+            U
+        </div>
+
+        <div class="user-profile-details">
+
+            <strong id="profile-name">
+                Loading...
+            </strong>
+
+            <span id="profile-email">
+                Checking account...
+            </span>
+
+            <div class="user-auth-status">
+
+                <span class="user-status-dot"></span>
+
+                <span id="profile-status">
+                    Checking session...
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        id="logout-btn"
+        class="logout-btn"
+        disabled
+    >
+        <span>&#10140;</span>
+        Sign Out
+    </button>
+
+</div>
+
+<!-- END OF USER PROFILE -->
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">NETWORK SECURITY / MONITORING</p>
+                <h1 id="page-title">Security Overview</h1>
+                <p id="page-subtitle">
+                    Monitor network traffic and detect potential threats.
+                </p>
+            </div>
+
+            <button id="refresh-dashboard" class="btn btn-secondary">
+                ↻ Refresh Data
+            </button>
+        </header>
+
+
+        <div id="alert-box" class="alert-box hidden"></div>
+
+
+        <!-- OVERVIEW PAGE -->
+        <section id="page-overview" class="page active">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Network Overview</h2>
+                    <p>Dataset summary and traffic distribution.</p>
+                </div>
+
+                <span class="badge">UNSW-NB15 DATASET</span>
+            </div>
+
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Records</span>
+                        <span class="stat-icon blue">▤</span>
+                    </div>
+
+                    <h2 id="total-records">--</h2>
+                    <p>Available test records</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Normal Traffic</span>
+                        <span class="stat-icon green">✓</span>
+                    </div>
+
+                    <h2 id="normal-count">--</h2>
+                    <p id="normal-percent">-- of total traffic</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Attack Traffic</span>
+                        <span class="stat-icon red">⚠</span>
+                    </div>
+
+                    <h2 id="attack-count">--</h2>
+                    <p id="attack-percent">-- of total traffic</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Input Features</span>
+                        <span class="stat-icon purple">⌘</span>
+                    </div>
+
+                    <h2 id="feature-count">--</h2>
+                    <p>Model input features</p>
+                </article>
+
+            </div>
+
+
+            <div class="charts-grid">
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Traffic Distribution</h3>
+                            <p>Normal versus attack traffic</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="traffic-chart"></canvas>
+                    </div>
+                </article>
+
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Attack Categories</h3>
+                            <p>Distribution of labeled network traffic</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="category-chart"></canvas>
+                    </div>
+                </article>
+
+            </div>
+
+
+            <article class="panel model-summary">
+                <div>
+                    <p class="eyebrow">ACTIVE MACHINE LEARNING MODEL</p>
+                    <h3 id="model-name">Random Forest</h3>
+                    <p>Model used for network intrusion prediction.</p>
+                </div>
+
+                <span class="badge badge-green">MODEL CONFIGURED</span>
+            </article>
+
+        </section>
+
+
+
+        <!-- INTRUSION DETECTION PAGE -->
+        <section id="page-detection" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Intrusion Detection</h2>
+                    <p>Run a prediction against an available test record.</p>
+                </div>
+            </div>
+
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Analyze Network Traffic</h3>
+                        <p>Select a test record to classify its traffic.</p>
+                    </div>
+                </div>
+
+
+                <form id="prediction-form" class="form-grid">
+
+                    <div class="form-group">
+                        <label for="row-index">Test Record Index</label>
+
+                        <input
+                            type="number"
+                            id="row-index"
+                            name="index"
+                            min="0"
+                            value="0"
+                            required
+                        >
+
+                        <small>Enter an index from 0 to 82331 for the current dataset.</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            Analyze Traffic
+                        </button>
+                    </div>
+
+                </form>
+
+                <div id="prediction-result" class="prediction-result">
+                    <div class="empty-state">
+                        Select a record and run a prediction to view results.
+                    </div>
+                </div>
+
+            </article>
+
+        </section>
+
+
+
+        <!-- MODEL PERFORMANCE PAGE -->
+        <section id="page-performance" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Model Performance</h2>
+                    <p>Evaluate the classifier using labeled test data.</p>
+                </div>
+
+                <button id="metrics-btn" class="btn btn-primary">
+                    Calculate Metrics
+                </button>
+            </div>
+
+
+            <div class="stats-grid performance-stats">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Accuracy</span>
+                        <span class="stat-icon blue">%</span>
+                    </div>
+                    <h2 id="metric-accuracy">--</h2>
+                    <p>Correct predictions</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Precision</span>
+                        <span class="stat-icon purple">P</span>
+                    </div>
+                    <h2 id="metric-precision">--</h2>
+                    <p>Prediction reliability</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Recall</span>
+                        <span class="stat-icon green">R</span>
+                    </div>
+                    <h2 id="metric-recall">--</h2>
+                    <p>Attack detection coverage</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>F1 Score</span>
+                        <span class="stat-icon orange">F</span>
+                    </div>
+                    <h2 id="metric-f1">--</h2>
+                    <p>Precision and recall balance</p>
+                </article>
+
+            </div>
+
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Confusion Matrix</h3>
+                        <p>Actual labels compared with predicted labels.</p>
+                    </div>
+                </div>
+
+                <div id="confusion-matrix">
+                    <div class="empty-state">
+                        Click Calculate Metrics to load the confusion matrix.
+                    </div>
+                </div>
+            </article>
+
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Classification Report</h3>
+                        <p>Precision, recall, F1 score and sample count.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1 Score</th>
+                                <th>Support</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="classification-report-body">
+                            <tr>
+                                <td colspan="5">Calculate metrics to load the report.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="metrics-note" class="note"></p>
+            </article>
+
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Model Comparison</h3>
+                        <p>Compare the available machine learning algorithms.</p>
+                    </div>
+                </div>
+
+                <div id="model-comparison-container">
+                    <div class="empty-state">
+                        Model comparison will appear when data is available.
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="model-comparison-chart"></canvas>
+                </div>
+            </article>
+
+        </section>
+
+
+
+        <!-- EXPLAINABLE AI PAGE -->
+        <section id="page-explain" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Explainable AI</h2>
+                    <p>Understand which features influence model predictions.</p>
+                </div>
+
+                <button id="explain-btn" class="btn btn-primary">
+                    Generate Explanation
+                </button>
+            </div>
+
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Feature Importance</h3>
+                        <p>Relative contribution of model input features.</p>
+                    </div>
+                </div>
+
+                <div class="chart-container chart-tall">
+                    <canvas id="importance-chart"></canvas>
+                </div>
+
+                <p id="explain-note" class="note">
+                    Generate an explanation to load available feature importance.
+                </p>
+            </article>
+
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Explanation Details</h3>
+                        <p>Additional information returned by the explanation API.</p>
+                    </div>
+                </div>
+
+                <div id="explanation-container">
+                    <div class="empty-state">
+                        No explanation generated yet.
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>SHAP Analysis</h3>
+            <p>
+                SHapley Additive exPlanations
+            </p>
+        </div>
+    </div>
+
+    <p>
+        Feature contributions across 50 sampled
+        test records using the binary Random Forest model.
+    </p>
+<img
+    src="/api/xai/shap_summary_new.png"
+    alt="SHAP Summary Plot"
+    loading="lazy"
+    style="display:block;
+           width:100%;
+           max-width:750px;
+           max-height:450px;
+           object-fit:contain;
+           border-radius:12px;
+           background:white;
+           margin:20px auto;"
+>
+    
+
+    <p class="note">
+        Previously generated SHAP analysis report.
+    </p>
+</article>
+
+<article class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Dynamic Prediction Explanation</h3>
+
+            <p>
+                <p>
+    Explain individual network traffic
+    predictions using SHAP and LIME.
+</p>
+                
+            </p>
+        </div>
+    </div>
+
+    <div style="display:flex;
+                gap:12px;
+                flex-wrap:wrap;
+                align-items:center;
+                margin:20px 0;">
+
+        <label for="dynamic-xai-index">
+            Test Record Index:
+        </label>
+
+        <input
+            type="number"
+            id="dynamic-xai-index"
+            min="0"
+            max="82331"
+            value="0"
+            step="1"
+            style="padding:12px;
+                   width:150px;
+                   border-radius:8px;"
+        >
+
+        <button
+            id="dynamic-lime-button"
+            type="button"
+            onclick="generateDynamicLime()"
+            style="background:#7c3aed;
+                   color:white;
+                   padding:12px 20px;
+                   border:0;
+                   border-radius:8px;
+                   cursor:pointer;"
+        >
+            Generate LIME Explanation
+        </button>
+<button
+    id="dynamic-shap-button"
+    type="button"
+    onclick="generateDynamicShap()"
+    style="background:#2563eb;
+           color:white;
+           padding:12px 20px;
+           border:0;
+           border-radius:8px;
+           cursor:pointer;"
+>
+    Generate SHAP Explanation
+</button>
+    </div>
+
+    <p class="note">
+        Available test record indices: 0–82331.
+        Explanations are generated on demand.
+    </p>
+
+    <div id="dynamic-xai-result"
+         aria-live="polite">
+
+        <div class="empty-state">
+            Select a record and generate an explanation.
+        </div>
+
+    </div>
+
+</article>
+<article class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>LIME Analysis</h3>
+            <p>
+                Local Interpretable Model-agnostic
+                Explanations
+            </p>
+        </div>
+    </div>
+
+    <p>
+        Local explanation of binary classification
+        for test record index 0.
+    </p>
+
+    
+    <img
+    src="/api/xai/lime_explanation_new.png"
+    alt="LIME Explanation"
+    loading="lazy"
+    style="display:block;
+           width:100%;
+           max-width:750px;
+           max-height:450px;
+           object-fit:contain;
+           border-radius:12px;
+           background:white;
+           margin:20px auto;"
+>
+
+    <br><br>
+
+    <a
+        href="/api/xai/lime_explanation_new.html"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+    >
+        Open Interactive LIME Report
+    </a>
+
+    <p class="note">
+        Previously generated explanation for record 0.
+        This report does not change with new predictions.
+    </p>
+</article>
+        </section>
+
+
+
+        <!-- TRAFFIC ANALYTICS PAGE -->
+        <section id="page-traffic" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Traffic Analytics</h2>
+                    <p>Explore records from the loaded test dataset.</p>
+                </div>
+            </div>
+
+
+            <article class="panel">
+
+                <form id="traffic-search-form" class="search-form">
+
+                    <input
+                        type="search"
+                        id="traffic-search"
+                        placeholder="Search network traffic..."
+                    >
+
+                    <button type="submit" class="btn btn-primary">
+                        Search
+                    </button>
+
+                </form>
+
+
+                <div id="traffic-table-container">
+                    <div class="empty-state">
+                        Traffic records will appear here.
+                    </div>
+                </div>
+
+
+                <div class="pagination">
+
+                    <span id="traffic-page-info">Page 1</span>
+
+                    <div>
+                        <button id="traffic-prev" class="btn btn-secondary">
+                            Previous
+                        </button>
+
+                        <span id="traffic-page-label">1</span>
+
+                        <button id="traffic-next" class="btn btn-secondary">
+                            Next
+                        </button>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+
+        <!-- PREDICTION HISTORY PAGE -->
+        <section id="page-history" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Prediction History</h2>
+                    <p>Review predictions stored in this browser.</p>
+                </div>
+                <button
+    id="download-history"
+    type="button"
+    onclick="downloadPredictionHistory()"
+    style="background:#2563eb;
+           color:white;
+           padding:10px 18px;
+           border:none;
+           border-radius:8px;
+           cursor:pointer;
+           margin-right:10px;">
+
+    Download CSV
+
+</button>
+
+                <button id="clear-history" class="btn btn-secondary">
+                    Clear History
+                </button>
+            </div>
+
+
+            <article class="panel">
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Record Index</th>
+                                <th>Prediction</th>
+                                <th>Attack Category</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="history-body">
+                            <tr>
+                                <td colspan="5">No prediction history available.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <footer class="main-footer">
+            <span>Explainable Machine Learning-Based NIDS</span>
+            <span>Academic Project · UNSW-NB15</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- Dashboard JavaScript -->
+<script src="/app.js"></script>
+
+</body>
+</html>

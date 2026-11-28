@@ -32,29 +32,44 @@ print("SHAP calculation completed!")
 # Create output folder
 os.makedirs("reports/figures", exist_ok=True)
 
+
 # SHAP summary plot
-plt.figure()
+import numpy as np
+
+attack_index = list(model.classes_).index(1)
 
 if isinstance(shap_values, list):
-    shap.summary_plot(
-        shap_values[1],
-        X_sample,
-        show=False
-    )
+    attack_shap = shap_values[attack_index]
+elif np.asarray(shap_values).ndim == 3:
+    attack_shap = shap_values[:, :, attack_index]
 else:
-    shap.summary_plot(
-        shap_values,
-        X_sample,
-        show=False
-    )
+    attack_shap = shap_values
 
+shap.summary_plot(
+    attack_shap,
+    X_sample,
+    max_display=15,
+    plot_size=(10, 6),
+    show=False
+)
+
+plt.title("SHAP Analysis - Attack Classification")
 plt.tight_layout()
 
-output_file = "reports/figures/shap_summary.png"
+
+from pathlib import Path
+
+output_file = str(
+    Path(__file__).resolve().parent.parent
+    / "reports"
+    / "figures"
+    / "shap_summary_new.png"
+)
 
 plt.savefig(
     output_file,
-    dpi=300,
+    format="png",
+    dpi=150,
     bbox_inches="tight"
 )
 

@@ -1,0 +1,907 @@
+/* ==========================================
+   NIDS PROFESSIONAL AUTHENTICATION UI
+========================================== */
+
+:root {
+    --primary: #4338ef;
+    --primary-dark: #3730c9;
+    --text: #171923;
+    --muted: #747887;
+    --border: #e3e5eb;
+    --white: #ffffff;
+}
+
+/* Reset */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #e9ebf1;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+}
+
+/* Main split-screen container */
+
+.auth-container {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 690px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--white);
+    padding: 12px;
+    border-radius: 20px;
+    border: 1px solid #ffffff;
+    box-shadow:
+        0 20px 70px rgba(28, 35, 65, 0.12);
+}
+
+/* Left authentication panel */
+
+.auth-left {
+    display: flex;
+    flex-direction: column;
+    padding: 26px 34px;
+    min-width: 0;
+}
+
+/* Brand */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.brand-logo {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    font-size: 32px;
+}
+
+/* Authentication form */
+
+.form-container {
+    width: 100%;
+    max-width: 365px;
+    margin: auto;
+    padding: 30px 0;
+}
+
+.form-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.form-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+}
+
+.form-heading p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--text);
+    padding: 0 13px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+    color: #a0a3ad;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    box-shadow:
+        0 0 0 3px rgba(67, 56, 239, 0.08);
+}
+
+/* Password visibility */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #747887;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--primary);
+}
+
+.password-hint {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* Submit button */
+
+.submit-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 7px;
+    background: linear-gradient(
+        135deg,
+        #5145ff,
+        #3730db
+    );
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow:
+        0 5px 14px rgba(67, 56, 239, 0.2);
+    transition: transform 0.2s,
+                filter 0.2s;
+}
+
+.submit-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Login and signup links */
+
+.switch-page {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 24px;
+    line-height: 1.8;
+}
+
+.switch-page a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.switch-page a:hover {
+    text-decoration: underline;
+}
+
+/* Authentication messages */
+
+.auth-message:empty {
+    display: none;
+}
+
+.auth-message {
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 7px;
+}
+
+.auth-message.error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.auth-message.success {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+/* Left footer */
+
+.auth-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 10px;
+    color: #777b88;
+    margin-top: 15px;
+}
+
+/* Right showcase panel */
+
+.auth-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-width: 0;
+    padding: 48px;
+    border-radius: 13px;
+    background: linear-gradient(
+        145deg,
+        #4939f5,
+        #3930df,
+        #3424c8
+    );
+    color: white;
+}
+
+/* Decorative background shapes */
+
+.decorative-circle {
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    top: -180px;
+    right: -180px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.035);
+    pointer-events: none;
+}
+
+.auth-right::before {
+    content: "";
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    bottom: -200px;
+    left: -150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+/* Showcase content */
+
+.showcase {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+}
+
+.showcase-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 600;
+    color: #d4d0ff;
+    margin-bottom: 20px;
+}
+
+.showcase h2 {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.6px;
+    line-height: 1.3;
+    margin-bottom: 16px;
+}
+
+.showcase > p {
+    font-size: 13px;
+    color: #e0ddff;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+/* Mini dashboard preview */
+
+.preview-dashboard {
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow:
+        0 20px 45px rgba(15, 10, 90, 0.3);
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.preview-header strong {
+    font-size: 13px;
+}
+
+.preview-header span {
+    font-size: 9px;
+    color: #64748b;
+}
+
+.preview-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.preview-stat {
+    background: #f6f7fb;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.preview-stat span {
+    font-size: 10px;
+    color: #64748b;
+}
+
+.preview-stat h3 {
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.preview-stat.purple {
+    background: linear-gradient(
+        135deg,
+        #635bff,
+        #4338ca
+    );
+    color: white;
+}
+
+.preview-stat.purple span {
+    color: #e0ddff;
+}
+
+/* Traffic distribution chart */
+
+.preview-chart {
+    border: 1px solid #edf0f5;
+    border-radius: 8px;
+    margin: 14px 0;
+    padding: 14px;
+}
+
+.preview-chart > strong {
+    font-size: 11px;
+}
+
+.chart-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 18px 0 8px;
+}
+
+.donut-chart {
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        #5145ef 0% 55.06%,
+        #c7d2fe 55.06% 100%
+    );
+    display: grid;
+    place-items: center;
+}
+
+.donut-chart div {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: white;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.chart-legend p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: #64748b;
+    margin: 10px 0;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.dot.attack {
+    background: #5145ef;
+}
+
+.dot.normal {
+    background: #c7d2fe;
+}
+
+/* Preview information rows */
+
+.preview-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 11px;
+}
+
+.preview-row:last-child {
+    border-bottom: none;
+}
+
+.preview-row span {
+    color: #64748b;
+}
+
+.preview-row strong {
+    color: #4338ca;
+    font-size: 10px;
+}
+
+/* Showcase footer */
+
+.showcase-footer {
+    margin-top: 28px;
+    font-size: 11px;
+    color: #dcd8ff;
+    text-align: center;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+
+/* Tablet layout */
+
+@media (max-width: 900px) {
+
+    .auth-left {
+        padding: 24px;
+    }
+
+    .auth-right {
+        padding: 30px;
+    }
+
+    .showcase h2 {
+        font-size: 26px;
+    }
+
+    .chart-content {
+        flex-wrap: wrap;
+    }
+
+}
+
+/* Mobile layout */
+
+@media (max-width: 700px) {
+
+    body {
+        padding: 14px;
+    }
+
+    .auth-container {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .auth-left {
+        padding: 20px;
+    }
+
+    .form-container {
+        padding: 40px 0;
+    }
+
+    .auth-right {
+        padding: 35px 24px;
+    }
+
+    .showcase h2 {
+        font-size: 26px;
+    }
+
+    .form-heading h1 {
+        font-size: 27px;
+    }
+
+    .auth-footer {
+        justify-content: center;
+        text-align: center;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
+
+/* END OF AUTHENTICATION STYLES */
+/* ==========================================
+   NIDS DARK CYBERSECURITY AUTHENTICATION
+   MATCHING MAIN DASHBOARD
+========================================== */
+
+:root {
+    color-scheme: dark;
+
+    --primary: #55a7ff;
+    --primary-dark: #2563eb;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #29384d;
+    --white: #101725;
+}
+
+/* Page background */
+
+body {
+    background:
+        radial-gradient(
+            ellipse at top left,
+            #14233d,
+            transparent 45%
+        ),
+        #080c14;
+
+    color: #f1f5f9;
+}
+
+/* Main authentication container */
+
+.auth-container {
+    background: #101725;
+    border: 1px solid #29384d;
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* Left authentication panel */
+
+.auth-left {
+    background: #101725;
+    border-radius: 13px;
+}
+
+/* Branding */
+
+.brand {
+    color: #f1f5f9;
+}
+
+.brand-logo {
+    color: #55a7ff;
+    text-shadow:
+        0 0 18px rgba(85, 167, 255, 0.45);
+}
+
+/* Form headings */
+
+.form-heading h1 {
+    color: #f1f5f9;
+}
+
+.form-heading p {
+    color: #94a3b8;
+}
+
+.form-group label {
+    color: #cbd5e1;
+}
+
+/* Input fields */
+
+.form-group input {
+    background: #080c14;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+}
+
+.form-group input::placeholder {
+    color: #64748b;
+}
+
+.form-group input:focus {
+    border-color: #55a7ff;
+    box-shadow:
+        0 0 0 3px rgba(85, 167, 255, 0.12);
+}
+
+/* Password visibility */
+
+.password-toggle {
+    color: #94a3b8;
+}
+
+.password-toggle:hover {
+    color: #55a7ff;
+}
+
+.password-hint {
+    color: #94a3b8;
+}
+
+/* Login and signup buttons */
+
+.submit-btn {
+    background: linear-gradient(
+        135deg,
+        #2563eb,
+        #4f46e5
+    );
+
+    color: #ffffff;
+
+    box-shadow:
+        0 5px 20px rgba(37, 99, 235, 0.25);
+}
+
+.submit-btn:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+/* Page switching links */
+
+.switch-page {
+    color: #94a3b8;
+}
+
+.switch-page a {
+    color: #55a7ff;
+}
+
+/* Error messages */
+
+.auth-message.error {
+    background: #351c2a;
+    color: #f87171;
+    border: 1px solid #7f1d1d;
+}
+
+/* Success messages */
+
+.auth-message.success {
+    background: #10352b;
+    color: #34d399;
+    border: 1px solid #065f46;
+}
+
+/* Authentication footer */
+
+.auth-footer {
+    color: #64748b;
+}
+
+/* Right cybersecurity showcase */
+
+.auth-right {
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(37, 99, 235, 0.22),
+            transparent 55%
+        ),
+        linear-gradient(
+            145deg,
+            #172a43,
+            #111c2c,
+            #080c14
+        );
+
+    border: 1px solid #29384d;
+}
+
+/* Decorative elements */
+
+.decorative-circle {
+    background: rgba(85, 167, 255, 0.04);
+}
+
+.auth-right::before {
+    background: rgba(124, 58, 237, 0.06);
+}
+
+/* Showcase typography */
+
+.showcase-label {
+    color: #55a7ff;
+}
+
+.showcase h2 {
+    color: #f1f5f9;
+}
+
+.showcase > p {
+    color: #94a3b8;
+}
+
+/* Mini security dashboard */
+
+.preview-dashboard {
+    background: #080c14;
+    color: #f1f5f9;
+    border: 1px solid #29384d;
+
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+.preview-header strong {
+    color: #f1f5f9;
+}
+
+.preview-header span {
+    color: #94a3b8;
+}
+
+/* Statistics cards */
+
+.preview-stat {
+    background: #172235;
+    border: 1px solid #29384d;
+}
+
+.preview-stat span {
+    color: #94a3b8;
+}
+
+.preview-stat h3 {
+    color: #34d399;
+}
+
+/* Model accuracy card */
+
+.preview-stat.purple {
+    background: linear-gradient(
+        135deg,
+        #172a43,
+        #152238
+    );
+
+    border: 1px solid #28476b;
+}
+
+.preview-stat.purple span {
+    color: #94a3b8;
+}
+
+.preview-stat.purple h3 {
+    color: #55a7ff;
+}
+
+/* Traffic distribution chart */
+
+.preview-chart {
+    background: #101725;
+    border: 1px solid #29384d;
+}
+
+.preview-chart > strong {
+    color: #e2e8f0;
+}
+
+/* Attack and normal traffic */
+
+.donut-chart {
+    background: conic-gradient(
+        #f87171 0% 55.06%,
+        #34d399 55.06% 100%
+    );
+}
+
+.donut-chart div {
+    background: #101725;
+    color: #f1f5f9;
+}
+
+.chart-legend p {
+    color: #94a3b8;
+}
+
+.dot.attack {
+    background: #f87171;
+}
+
+.dot.normal {
+    background: #34d399;
+}
+
+/* Model information rows */
+
+.preview-row {
+    border-bottom: 1px solid #253247;
+}
+
+.preview-row span {
+    color: #94a3b8;
+}
+
+.preview-row strong {
+    color: #55a7ff;
+}
+
+.preview-row:last-child strong {
+    color: #a78bfa;
+}
+
+/* Showcase footer */
+
+.showcase-footer {
+    color: #94a3b8;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+a:focus-visible {
+    outline-color: #55a7ff;
+}
+
+/* ==========================================
+   END OF NIDS DARK AUTHENTICATION THEME
+========================================== */
