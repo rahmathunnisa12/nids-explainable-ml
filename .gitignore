@@ -1,43 +1,23 @@
+
 # Python
 __pycache__/
 *.py[cod]
 
-# Datasets
-data/
-data/processed/
-
-# Large trained models
-models/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# OS / editor files
-.DS_Store
-Thumbs.db
-.vscode/
-
-# Temporary files
-*.tmp
-*.log
-# Authentication and private data
-.nids_secret
-.env
-dashboard/users.db
-dashboard/users.db-*
-*.db-journal
-
-# Python environments
-.venv/
-.venv312/
-__pycache__/
-*.pyc
 # Python virtual environments
 .venv/
 .venv312/
 venv/
-__pycache__/
-*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/
 
 # Private credentials
 .nids_secret
@@ -53,9 +33,10 @@ __pycache__/
 *.sqlite3
 
 # Backup folders and files
-dashboard_before_*/
-dashboard_*backup*/
-dashboard_recovery_*/
+/dashboard_before_*/
+/dashboard_*backup*/
+/dashboard_recovery_*/
+/dashboard_safe_ui_*/
 android_app_old/
 *_backup.*
 *_before_*.*
@@ -74,19 +55,11 @@ key.properties
 *.jks
 *.keystore
 
-# IDE settings
-.idea/
-.vscode/
-
-# Large models and datasets (temporary)
-models/
-data/
-*.pkl
-*.joblib
-
 # Temporary files
 *.log
 *.tmp
-/dashboard_safe_ui_*/
 
+# Duplicate repository
 /nids-explainable-ml/
+
+# Models and datasets are managed by Git LFS
