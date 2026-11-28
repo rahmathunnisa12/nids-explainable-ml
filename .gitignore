@@ -88,3 +88,5 @@ data/
 *.log
 *.tmp
 /dashboard_safe_ui_*/
+
+/nids-explainable-ml/
