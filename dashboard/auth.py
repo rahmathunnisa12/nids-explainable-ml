@@ -137,7 +137,22 @@ def init_auth_db():
                 id DESC
             )
         """)
+        # Add dataset identification to existing history
 
+        columns = {
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info(prediction_history)"
+            ).fetchall()
+        }
+
+        if "dataset_id" not in columns:
+
+            connection.execute("""
+                ALTER TABLE prediction_history
+                ADD COLUMN dataset_id TEXT NOT NULL
+                DEFAULT 'unsw'
+            """)
         connection.commit()
 
     print("Authentication database initialized.")
@@ -491,7 +506,14 @@ def init_auth(app):
 # SAVE USER PREDICTION HISTORY
 # ==========================================
 
+
+
 def save_user_prediction(user_id, result):
+
+    dataset_id = result.get("dataset_id", "unsw")
+
+    if dataset_id not in ("unsw", "bot_iot"):
+        raise ValueError("Invalid prediction dataset.")
 
     with closing(get_db()) as connection:
 
@@ -506,11 +528,12 @@ def save_user_prediction(user_id, result):
                 severity,
                 actual_label,
                 actual_category,
-                recommendation
+                recommendation,
+                dataset_id
 
             )
 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
         """, (
 
@@ -530,14 +553,15 @@ def save_user_prediction(user_id, result):
 
             result.get("actual_category"),
 
-            result.get("recommendation")
+            result.get("recommendation"),
+
+            dataset_id
 
         ))
 
         connection.commit()
 
         return cursor.lastrowid
-
 
 # ==========================================
 # GET CURRENT USER'S PREDICTION HISTORY
@@ -567,6 +591,7 @@ def get_user_history():
                 SELECT
 
                     id,
+                    dataset_id,
 
                     record_index AS "index",
 
@@ -754,6 +779,7 @@ def safe_csv_value(value):
     return value
 
 
+
 @auth.route("/api/history/download", methods=["GET"])
 def download_user_history():
 
@@ -769,10 +795,98 @@ def download_user_history():
 
         with closing(get_db()) as connection:
 
-            rows = connection.execute(
-                """
+            rows = connection.execute("""
                 SELECT
                     created_at,
+                    CASE dataset_id
+                        WHEN 'unsw' THEN 'UNSW-NB15'
+                        WHEN 'bot_iot' THEN 'BoT-IoT'
+                        ELSE dataset_id
+                    END AS dataset,
+                    record_index,
+                    prediction,
+                    attack_category,
+                    confidence,
+                    severity,
+                    actual_label,
+                    actual_category,
+                    recommendation
+                FROM prediction_history
+                WHERE user_id = ?
+                ORDER BY id DESC
+            """, (user_id,)).fetchall()
+
+        output = io.StringIO()
+
+        writer = csv.writer(output)
+
+        writer.writerow([
+            "Time (UTC)",
+            "Dataset",
+            "Record Index",
+            "Prediction",
+            "Attack Category",
+            "Confidence (%)",
+            "Severity",
+            "Actual Label",
+            "Actual Category",
+            "Recommendation"
+        ])
+
+        for row in rows:
+
+            writer.writerow([
+                safe_csv_value(value)
+                for value in row
+            ])
+
+        csv_file = io.BytesIO(
+            output.getvalue().encode("utf-8-sig")
+        )
+
+        filename = (
+            "NIDS_Prediction_History_"
+            + datetime.now().strftime("%Y-%m-%d")
+            + ".csv"
+        )
+
+        response = send_file(
+            csv_file,
+            mimetype="text/csv",
+            as_attachment=True,
+            download_name=filename
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response
+
+    except Exception:
+
+        current_app.logger.exception(
+            "CSV export failed."
+        )
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to export prediction history."
+        }), 500
+
+
+
+    try:
+
+        with closing(get_db()) as connection:
+
+            rows = connection.execute(
+                """"
+                SELECT
+                    created_at,
+                    CASE dataset_id
+                        WHEN 'unsw' THEN 'UNSW-NB15'
+                        WHEN 'bot_iot' THEN 'BoT-IoT'
+                        ELSE dataset_id
+                    END AS dataset,
                     record_index,
                     prediction,
                     attack_category,
@@ -794,6 +908,7 @@ def download_user_history():
 
         writer.writerow([
             "Time (UTC)",
+            "Dataset",
             "Record Index",
             "Prediction",
             "Attack Category",

@@ -319,8 +319,21 @@ function normalizePercentage(value) {
 // OVERVIEW CARDS
 // ==========================================
 
-async function loadOverview() {
-    const data = await getJSON(API.overview);
+
+async function loadOverview(datasetId = selectedDatasetId) {
+
+    const requestId = datasetSelectionRequestId;
+
+    const data = await getJSON(
+        `${API.overview}?dataset=${encodeURIComponent(datasetId)}`
+    );
+
+    if (
+        requestId !== datasetSelectionRequestId ||
+        datasetId !== selectedDatasetId
+    ) {
+        return null;
+    }
 
     setText("total-records", formatNumber(data.total_records));
 
@@ -328,14 +341,18 @@ async function loadOverview() {
 
     setText(
         "normal-percent",
-        `${formatPercent(data.normal_percentage)} of total traffic`
+        `${Number(data.normal_percentage).toFixed(
+    datasetId === "bot_iot" ? 4 : 2
+)}% of total traffic`
     );
 
     setText("attack-count", formatNumber(data.attack_count));
 
     setText(
         "attack-percent",
-        `${formatPercent(data.attack_percentage)} of total traffic`
+        `${Number(data.attack_percentage).toFixed(
+    datasetId === "bot_iot" ? 4 : 2
+)}% of total traffic`
     );
 
     setText("feature-count", formatNumber(data.feature_count));
@@ -407,10 +424,33 @@ function getCategoryData(data) {
     const normal = Numbeasync function loadTrafficCharts()r(overview.normal_count || 0);
     const attack = Number(overview.attack_count || 0); CHANGED*/
 
-async function loadTrafficCharts() {
+
+async function loadTrafficCharts(
+    datasetId = selectedDatasetId
+) {
+
+    const requestId = datasetSelectionRequestId;
+
     await ensureChartJS();
 
-    const overview = await getJSON(API.overview);
+    const categoryURL =
+        datasetId === "bot_iot"
+            ? "/api/datasets/bot_iot/categories"
+            : API.traffic;
+
+    const [overview, trafficData] = await Promise.all([
+        getJSON(
+            `${API.overview}?dataset=${encodeURIComponent(datasetId)}`
+        ),
+        getJSON(categoryURL)
+    ]);
+
+    if (
+        requestId !== datasetSelectionRequestId ||
+        datasetId !== selectedDatasetId
+    ) {
+        return;
+    }   
 
     const normal = Number(overview.normal_count || 0);
     const attack = Number(overview.attack_count || 0);
@@ -482,18 +522,7 @@ async function loadTrafficCharts() {
         });
     }
 
-    let categoryData = { labels: [], values: [] };
-
-    try {
-        const trafficData = await getJSON(API.traffic);
-        categoryData = getCategoryData(trafficData);
-    } catch (error) {
-        console.warn("Traffic category data unavailable:", error.message);
-    }
-
-    if (!categoryData.labels.length) {
-        categoryData = getCategoryData(overview);
-    }
+    const categoryData = getCategoryData(trafficData);
 
     const categoryCanvas = byId("category-chart");
 
@@ -665,7 +694,11 @@ function renderClassificationReport(report) {
         : '<tr><td colspan="5">No classification metrics available.</td></tr>';
 }
 
-async function loadMetrics() {
+
+async function loadMetrics(datasetId = selectedDatasetId) {
+
+    const requestId = datasetSelectionRequestId;
+
     const button = byId("metrics-btn");
 
     if (button) {
@@ -674,39 +707,88 @@ async function loadMetrics() {
     }
 
     try {
-        const data = await getJSON(API.metrics);
+
+        const data = await getJSON(
+            `${API.metrics}?dataset=${encodeURIComponent(datasetId)}`
+        );
+
+        if (
+            requestId !== datasetSelectionRequestId ||
+            datasetId !== selectedDatasetId
+        ) {
+            return null;
+        }
+
+        const isBot = datasetId === "bot_iot";
+
+        const datasetName = isBot
+            ? "BoT-IoT"
+            : "UNSW-NB15";
+
+        function metricPercent(value) {
+
+            const number = Number(value);
+
+            if (!Number.isFinite(number)) {
+                return "N/A";
+            }
+
+            return isBot
+                ? `${(number * 100).toFixed(4)}%`
+                : `${number.toFixed(2)}%`;
+        }
 
         setText(
             "metric-accuracy",
-            formatPercent(normalizePercentage(data.accuracy))
+            metricPercent(data.accuracy)
         );
 
         setText(
             "metric-precision",
-            formatPercent(normalizePercentage(data.precision))
+            metricPercent(data.precision)
         );
 
         setText(
             "metric-recall",
-            formatPercent(normalizePercentage(data.recall))
+            metricPercent(data.recall)
         );
 
         setText(
             "metric-f1",
-            formatPercent(normalizePercentage(data.f1_score ?? data.f1))
+            metricPercent(data.f1_score ?? data.f1)
         );
 
         renderConfusionMatrix(data.confusion_matrix);
 
-        renderClassificationReport(data.classification_report);
+        renderClassificationReport(
+            data.classification_report
+        );
+
+        const balancedAccuracy =
+            data.balanced_accuracy ??
+            data.classification_report?.["macro avg"]?.recall;
+
+        const macroF1 =
+            data.macro_f1 ??
+            data.classification_report?.["macro avg"]?.["f1-score"];
+
+        const extraPercent = value =>
+            value == null
+                ? "N/A"
+                : `${(Number(value) * 100).toFixed(4)}%`;
 
         setText(
             "metrics-note",
-            data.note || "Metrics are based on the supplied test split."
+            `${datasetName} | Binary Random Forest | ` +
+            `Balanced Accuracy: ${extraPercent(balancedAccuracy)} | ` +
+            `Macro F1: ${extraPercent(macroF1)}. ` +
+            (data.note || "Metrics based on the test dataset.")
         );
 
         return data;
+
     } finally {
+
         if (button) {
             button.disabled = false;
             button.textContent = "Calculate Metrics";
@@ -714,12 +796,28 @@ async function loadMetrics() {
     }
 }
 
+
+        
+
 // ==========================================
 // EXPLAINABLE AI
 // ==========================================
 
 async function loadExplanation() {
-    const data = await getJSON(API.explain);
+
+    const datasetId = selectedDatasetId;
+    const requestId = datasetSelectionRequestId;
+
+    const data = await getJSON(
+        `${API.explain}?dataset=${encodeURIComponent(datasetId)}`
+    );
+
+    if (
+        datasetId !== selectedDatasetId ||
+        requestId !== datasetSelectionRequestId
+    ) {
+        return;
+    }
 
     const container = byId("explanation-container");
 
@@ -840,143 +938,251 @@ async function loadExplanation() {
 // MODEL COMPARISON
 // ==========================================
 
+let comparisonRequestId = 0;
+
 async function loadModelComparison() {
-    const container = byId("model-comparison-container");
+
+    const requestId = ++comparisonRequestId;
+
+    const datasetId = selectedDatasetId;
+
+    const isBot = datasetId === "bot_iot";
+
+    const datasetName = isBot
+        ? "BoT-IoT"
+        : "UNSW-NB15";
+
+    const selector = byId("comparison-task");
+
+    const container = byId(
+        "model-comparison-container"
+    );
+
+    if (selector) {
+
+        selector.disabled = !isBot;
+
+        if (!isBot) {
+            selector.value = "binary";
+        }
+    }
+
+    const task = selector?.value || "binary";
+
+    const isMulti = task === "multiclass";
+
+    if (container) {
+        container.textContent =
+            "Loading model comparison...";
+    }
+
+    destroyChart(comparisonChart);
+    comparisonChart = null;
 
     try {
-        const data = await getJSON(API.comparison);
 
-        
-        const models = (
-    data.models ??
-    data.results ??
-    data.comparison ??
-    []
-).map(item => ({
-    ...item,
-    model: item.Model ?? item.model ?? item.model_name ?? item.name,
-    accuracy: item.Accuracy ?? item.accuracy,
-    precision: item["Attack Precision"] ?? item.precision,
-    recall: item["Attack Recall"] ?? item.recall,
-    f1_score: item["Attack F1"] ?? item.f1_score ?? item.f1
-}));
+        const data = await getJSON(
+            `${API.comparison}?dataset=${encodeURIComponent(datasetId)}&task=${encodeURIComponent(task)}`
+        );
 
-        if (!Array.isArray(models) || !models.length) {
-            if (container) {
-                container.textContent =
-                    data.message ||
-                    "Model comparison results are not available.";
-            }
-
+        if (
+            requestId !== comparisonRequestId ||
+            datasetId !== selectedDatasetId
+        ) {
             return;
         }
 
+        const models = data.models || [];
+
+        if (!models.length) {
+            throw new Error(
+                "Comparison results unavailable."
+            );
+        }
+
+        const percent = value => {
+
+            if (
+                value == null ||
+                !Number.isFinite(Number(value))
+            ) {
+                return "N/A";
+            }
+
+            return `${(Number(value) * 100).toFixed(isBot ? 4 : 2)}%`;
+        };
+
+        setText(
+            "comparison-dataset-note",
+            `${datasetName} | ${isMulti ? "Multiclass" : "Binary"} Classification | Test dataset evaluation`
+        );
+
         if (container) {
+
             container.innerHTML = `
                 <div class="table-wrapper">
                     <table class="data-table">
+
                         <thead>
                             <tr>
                                 <th>Model</th>
                                 <th>Accuracy</th>
-                                <th>Precision</th>
-                                <th>Recall</th>
-                                <th>F1 Score</th>
+                                <th>${isMulti ? "Macro Precision" : "Attack Precision"}</th>
+                                <th>${isMulti ? "Macro Recall" : "Attack Recall"}</th>
+                                <th>${isMulti ? "Macro F1" : "Attack F1"}</th>
+
+                                ${isBot ? `
+                                    <th>Balanced Accuracy</th>
+                                    ${!isMulti ? "<th>Macro F1</th>" : ""}
+                                    <th>Training Time (s)</th>
+                                ` : ""}
                             </tr>
                         </thead>
 
                         <tbody>
+
                             ${models.map(model => `
                                 <tr>
-                                    <td>${escapeHTML(
-                                        model.model ??
-                                        model.model_name ??
-                                        model.name ??
-                                        "Model"
+                                    <td>${escapeHTML(model.Model)}</td>
+
+                                    <td>${percent(model.Accuracy)}</td>
+
+                                    <td>${percent(
+                                        model[isMulti
+                                            ? "Macro Precision"
+                                            : "Attack Precision"]
                                     )}</td>
 
-                                    <td>${formatPercent(
-                                        normalizePercentage(model.accuracy)
+                                    <td>${percent(
+                                        model[isMulti
+                                            ? "Macro Recall"
+                                            : "Attack Recall"]
                                     )}</td>
 
-                                    <td>${formatPercent(
-                                        normalizePercentage(model.precision)
+                                    <td>${percent(
+                                        model[isMulti
+                                            ? "Macro F1"
+                                            : "Attack F1"]
                                     )}</td>
 
-                                    <td>${formatPercent(
-                                        normalizePercentage(model.recall)
-                                    )}</td>
+                                    ${isBot ? `
+                                        <td>${percent(model["Balanced Accuracy"])}</td>
 
-                                    <td>${formatPercent(
-                                        normalizePercentage(
-                                            model.f1_score ?? model.f1
-                                        )
-                                    )}</td>
+                                        ${!isMulti
+                                            ? `<td>${percent(model["Macro F1"])}</td>`
+                                            : ""}
+
+                                        <td>${Number(model["Training Time"]).toFixed(3)}</td>
+                                    ` : ""}
                                 </tr>
                             `).join("")}
+
                         </tbody>
+
                     </table>
                 </div>
             `;
         }
 
-        const canvas = byId("model-comparison-chart");
+        const canvas = byId(
+            "model-comparison-chart"
+        );
 
         if (canvas) {
+
             await ensureChartJS();
 
-            destroyChart(comparisonChart);
+            if (
+                requestId !== comparisonRequestId ||
+                datasetId !== selectedDatasetId
+            ) {
+                return;
+            }
 
-            comparisonChart = new window.Chart(canvas, {
-                type: "bar",
+            const datasets = [{
+                label: "Accuracy (%)",
+                data: models.map(
+                    m => Number(m.Accuracy) * 100
+                ),
+                backgroundColor: "#55a7ff"
+            }];
 
-                data: {
-                    labels: models.map(model =>
-                        model.model ??
-                        model.model_name ??
-                        model.name ??
-                        "Model"
+            if (isBot) {
+
+                datasets.push({
+                    label: "Macro F1 (%)",
+                    data: models.map(
+                        m => Number(m["Macro F1"]) * 100
                     ),
+                    backgroundColor: "#a78bfa"
+                });
 
-                    datasets: [{
-                        label: "Accuracy (%)",
+                datasets.push({
+                    label: "Balanced Accuracy (%)",
+                    data: models.map(
+                        m => Number(m["Balanced Accuracy"]) * 100
+                    ),
+                    backgroundColor: "#34d399"
+                });
+            }
 
-                        data: models.map(model =>
-                            normalizePercentage(model.accuracy)
-                        ),
+            comparisonChart = new window.Chart(
+                canvas,
+                {
+                    type: "bar",
 
-                        backgroundColor: "#55a7ff"
-                    }]
-                },
-
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+                    data: {
+                        labels: models.map(m => m.Model),
+                        datasets: datasets
                     },
 
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: "#cbd5e1"
+                                }
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    color: "#94a3b8"
+                                }
+                            },
+
+                            x: {
+                                ticks: {
+                                    color: "#94a3b8"
+                                }
+                            }
                         }
                     }
                 }
-            });
+            );
         }
+
     } catch (error) {
-        console.warn("Model comparison error:", error.message);
+
+        if (requestId !== comparisonRequestId) {
+            return;
+        }
 
         if (container) {
             container.textContent =
-                "Model comparison data could not be loaded. Check the backend comparison API.";
+                "Unable to load model comparison.";
         }
+
+        console.error(error);
     }
 }
+
 
 // ==========================================
 // INTRUSION DETECTION / PREDICTION
@@ -992,13 +1198,30 @@ async function handlePrediction(event) {
         return;
     }
 
+   
+    const datasetId = selectedDatasetId;
+
+    const datasetName = datasetId === "bot_iot"
+        ? "BoT-IoT"
+        : "UNSW-NB15";
+
+    const totalRecords = datasetId === "bot_iot"
+        ? 733705
+        : 82332;
+
     const index = Number(indexInput.value);
 
-    if (!Number.isInteger(index) || index < 0 || index >= 82332) {
-        showAlert("Enter a test record index between 0 and 82331.");
+    if (
+        indexInput.value.trim() === "" ||
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= totalRecords
+    ) {
+        showAlert(
+            `Enter a test record index between 0 and ${totalRecords - 1}.`
+        );
         return;
     }
-
     hideAlert();
 
     resultContainer.textContent = "Analyzing network record...";
@@ -1011,8 +1234,15 @@ async function handlePrediction(event) {
                 "Content-Type": "application/json"
             },
 
-            body: JSON.stringify({ index })
+            body: JSON.stringify({
+    index: index,
+    dataset_id: datasetId
+})
         });
+                if (datasetId !== selectedDatasetId) {
+            await loadUserHistory();
+            return;
+        }
 
         const prediction =
             data.prediction ??
@@ -1082,59 +1312,257 @@ const correctness =
             ? "Correct Prediction"
             : "Incorrect Prediction";
 
-resultContainer.innerHTML = `
-    <div class="prediction-summary">
+const predicted = String(prediction).toLowerCase();
+const actual = String(actualLabel).toLowerCase();
 
-        <h3>Prediction: ${escapeHTML(prediction)}</h3>
+const isAttack = predicted === "attack";
 
-        <p><strong>Test Record Index:</strong>
-            ${formatNumber(index)}</p>
+let validationType = "Not available";
+let validationMessage = "Actual traffic label is unavailable.";
 
-        <p><strong>Attack Category:</strong>
-            ${escapeHTML(category)}</p>
+if (["normal", "attack"].includes(predicted) &&
+    ["normal", "attack"].includes(actual)) {
 
-        <p><strong>Binary Confidence:</strong>
-            ${escapeHTML(confidence)}</p>
+    if (isAttack && actual === "attack") {
+        validationType = "True Positive";
+        validationMessage = "Malicious traffic correctly detected.";
+    } else if (!isAttack && actual === "normal") {
+        validationType = "True Negative";
+        validationMessage = "Normal traffic correctly identified.";
+    } else if (isAttack && actual === "normal") {
+        validationType = "False Positive";
+        validationMessage = "Normal traffic incorrectly classified as an attack.";
+    } else {
+        validationType = "False Negative";
+        validationMessage = "Malicious traffic was not detected.";
+    }
+}
 
-        <p><strong>Category Confidence:</strong>
-            ${escapeHTML(categoryConfidence)}</p>
+function confidenceGauge(label, value, color) {
 
-        <p><strong>Actual Traffic Label:</strong>
-            ${escapeHTML(actualLabel)}</p>
+    const available =
+        value != null &&
+        value !== "" &&
+        Number.isFinite(Number(value));
 
-        <p><strong>Actual Category:</strong>
-            ${escapeHTML(data.actual_category ?? "Unknown")}</p>
+    const percent = available
+        ? Math.max(0, Math.min(100, Number(value)))
+        : 0;
 
-        <p><strong>Prediction Correctness:</strong>
-            ${escapeHTML(correctness)}</p>
+    return `
+        <div class="nids-result-card nids-gauge-card">
 
-        <p><strong>Severity:</strong>
-            <span style="color:${severityColor};
-                         font-weight:bold;">
-                ${escapeHTML(severity)}
+            <span class="nids-card-label">
+                ${escapeHTML(label)}
             </span>
-        </p>
 
-        <hr style="margin:16px 0; opacity:0.2;">
+            <div class="nids-gauge"
+                style="--progress:${percent}%;
+                       --gauge-color:${color};">
 
-        <h4>Attack Description</h4>
+                <div class="nids-gauge-center">
+                    <strong>
+                        ${available ? percent.toFixed(2) + "%" : "N/A"}
+                    </strong>
+                    <small>Confidence</small>
+                </div>
+
+            </div>
+
+            <small>Model probability estimate</small>
+
+        </div>
+    `;
+}
+
+resultContainer.innerHTML = `
+
+<div class="nids-prediction-dashboard">
+
+    <div class="nids-result-heading">
+
+        <div>
+            <span class="nids-card-label">
+                ANALYSIS COMPLETED
+            </span>
+
+            <h2>Network Threat Assessment</h2>
+
+            <p>${datasetName} · Record #${formatNumber(index)}</p>
+        </div>
+
+        <span class="nids-status-pill">
+            ● Analysis Complete
+        </span>
+
+    </div>
+
+    <div class="nids-result-grid">
+
+        <div class="nids-result-card">
+
+            <span class="nids-card-label">
+                TRAFFIC CLASSIFICATION
+            </span>
+
+            <h2 style="color:${
+                isAttack ? "#ff657d" :
+                predicted === "normal" ? "#37d6a0" : "#94a3b8"
+            }">
+                ${escapeHTML(prediction)}
+            </h2>
+
+            <p>Random Forest binary detection</p>
+
+        </div>
+
+        <div class="nids-result-card">
+
+            <span class="nids-card-label">
+                ATTACK CATEGORY
+            </span>
+
+            <h2>${escapeHTML(category)}</h2>
+
+            <p>Multiclass classification</p>
+
+        </div>
+
+        <div class="nids-result-card">
+
+            <span class="nids-card-label">
+                THREAT SEVERITY
+            </span>
+
+            <h2 style="color:${severityColor}">
+                ${escapeHTML(severity)}
+            </h2>
+
+            <div class="nids-severity-track">
+
+                ${["Low", "Medium", "High"].map(level => `
+                    <span style="background:${
+                        severity === level
+                            ? severityColors[level]
+                            : "#263449"
+                    }"></span>
+                `).join("")}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="nids-confidence-grid">
+
+        ${confidenceGauge(
+            "Binary Classification",
+            data.confidence_percentage ??
+                (confidenceValue != null
+                    ? normalizePercentage(confidenceValue)
+                    : null),
+            "#60a5fa"
+        )}
+
+        ${confidenceGauge(
+            "Attack Category",
+            data.category_confidence_percentage,
+            "#a78bfa"
+        )}
+
+    </div>
+
+    <div class="nids-result-card">
+
+        <h3>Prediction Validation</h3>
+
+        <div class="nids-validation-grid">
+
+            <div>
+                <span class="nids-card-label">
+                    PREDICTED TRAFFIC
+                </span>
+
+                <h2>${escapeHTML(prediction)}</h2>
+
+                <p>${escapeHTML(category)}</p>
+            </div>
+
+            <div>
+                <span class="nids-card-label">
+                    ACTUAL TRAFFIC
+                </span>
+
+                <h2>${escapeHTML(actualLabel)}</h2>
+
+                <p>
+                    ${escapeHTML(
+                        data.actual_category ?? "Unknown"
+                    )}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="nids-validation-banner"
+            style="--validation-color:${
+                validationType.startsWith("True")
+                    ? "#37d6a0"
+                    : validationType.startsWith("False")
+                        ? "#fbbf24"
+                        : "#94a3b8"
+            }">
+
+            <strong>${escapeHTML(validationType)}</strong>
+
+            <p>${escapeHTML(validationMessage)}</p>
+
+        </div>
+
+    </div>
+
+    <div class="nids-result-card nids-description-card">
+
+        <span class="nids-card-label">
+            THREAT INTELLIGENCE
+        </span>
+
+        <h3>Attack Description</h3>
 
         <p>${escapeHTML(
             data.description ?? "Not available"
         )}</p>
 
-        <h4>Security Recommendation</h4>
+    </div>
+
+    <div class="nids-result-card nids-recommendation-card">
+
+        <span class="nids-card-label">
+            SECURITY RESPONSE
+        </span>
+
+        <h3>Recommended Action</h3>
 
         <p>${escapeHTML(
             data.recommendation ?? "Not available"
         )}</p>
 
-        <p style="font-size:12px; opacity:0.7;">
-            ${escapeHTML(data.note ?? "")}
-        </p>
+        <small>
+            Verify the suspected threat before taking action.
+        </small>
 
     </div>
+
+    <p class="nids-result-note">
+        ${escapeHTML(data.note ??
+            "Model confidence does not guarantee prediction accuracy.")}
+    </p>
+
+</div>
 `;
+
+
 
     
 await loadUserHistory();
@@ -1216,7 +1644,9 @@ async function loadUserHistory() {
     }
 
 }
+
 function renderHistory() {
+
     const body = byId("history-body");
 
     if (!body) {
@@ -1224,8 +1654,9 @@ function renderHistory() {
     }
 
     if (!predictionHistory.length) {
+
         body.innerHTML =
-            '<tr><td colspan="5">No prediction history available.</td></tr>';
+            '<tr><td colspan="6">No prediction history available.</td></tr>';
 
         return;
     }
@@ -1233,6 +1664,14 @@ function renderHistory() {
     body.innerHTML = predictionHistory.map(item => `
         <tr>
             <td>${escapeHTML(item.time)}</td>
+
+            <td>${escapeHTML(
+                item.dataset_id === "bot_iot"
+                    ? "BoT-IoT"
+                    : item.dataset_id === "unsw"
+                        ? "UNSW-NB15"
+                        : "Unknown"
+            )}</td>
 
             <td>${formatNumber(item.index)}</td>
 
@@ -1244,6 +1683,7 @@ function renderHistory() {
         </tr>
     `).join("");
 }
+
 
 // ==========================================
 // TRAFFIC ANALYTICS TABLE
@@ -1265,6 +1705,7 @@ async function loadTrafficTable() {
 
 
 async function renderTrafficTable() {
+        const datasetId = selectedDatasetId;
 
     const container = byId(
         "traffic-table-container"
@@ -1298,10 +1739,11 @@ async function renderTrafficTable() {
     try {
 
         const params = new URLSearchParams({
-            page: String(trafficPage),
-            page_size: String(trafficPageSize),
-            search: search
-        });
+    dataset: datasetId,
+    page: String(trafficPage),
+    page_size: String(trafficPageSize),
+    search: search
+});
 
         const data = await getJSON(
             `${API.traffic}?${params.toString()}`
@@ -1728,10 +2170,10 @@ async function checkBackend() {
 // DASHBOARD REFRESH
 // ==========================================
 
-async function refreshDashboard() {
-    hideAlert();
 
-    updateServerStatus("Checking connection...");
+async function refreshDashboard() {
+
+    hideAlert();
 
     const button = byId("refresh-dashboard");
 
@@ -1741,60 +2183,31 @@ async function refreshDashboard() {
     }
 
     try {
+
         await checkBackend();
 
-        await loadOverview();
+        await loadSelectedDataset(selectedDatasetId);
 
-        try {
-            await loadTrafficCharts();
-        } catch (error) {
-            console.error(
-                "Traffic charts could not load:",
-                error
-            );
+        await loadUserHistory();
 
-            showChartNote(
-                "traffic-chart",
-                `Chart error: ${error.message}`
-            );
-        }
-
-        try {
-            await loadMetrics();
-        } catch (error) {
-            console.warn(
-                "Metrics could not load:",
-                error.message
-            );
-        }
-
-        console.info(
-            "NIDS dashboard refresh completed."
-        );
+        console.info("Dashboard refresh completed.");
 
     } catch (error) {
-        updateServerStatus(
-            "Connection error",
-            false
-        );
 
         showAlert(
             `Dashboard error: ${error.message}`
         );
 
-        console.error(
-            "Dashboard refresh failed:",
-            error
-        );
+        console.error(error);
 
     } finally {
+
         if (button) {
             button.disabled = false;
             button.textContent = "↻ Refresh Data";
         }
     }
 }
-
 // ==========================================
 // INITIALIZATION
 // ==========================================
@@ -1831,15 +2244,21 @@ async function generateDynamicLime() {
     );
 
     const index = Number(input.value);
+const datasetId = selectedDatasetId;
+const requestId = datasetSelectionRequestId;
+
+const maxIndex = datasetId === "bot_iot"
+    ? 733704
+    : 82331;
 
     if (
         input.value.trim() === "" ||
         !Number.isInteger(index) ||
         index < 0 ||
-        index > 82331
+        index > maxIndex
     ) {
         container.textContent =
-            "Enter a valid record index from 0 to 82331.";
+            `Enter a valid record index from 0 to ${maxIndex}.`;
 
         return;
     }
@@ -1869,11 +2288,18 @@ container.textContent =
                 },
 
                 body: JSON.stringify({
-                    index: index
-                })
+    index: index,
+    dataset_id: datasetId
+})
+                
             }
         );
-
+if (
+    datasetId !== selectedDatasetId ||
+    requestId !== datasetSelectionRequestId
+) {
+    return;
+}
         const features = data.features || [];
 
         const maxWeight = Math.max(
@@ -2024,24 +2450,32 @@ container.textContent =
 
         `;
 
-    } catch (error) {
+        } catch (error) {
+
+        if (
+            datasetId !== selectedDatasetId ||
+            requestId !== datasetSelectionRequestId
+        ) {
+            return;
+        }
 
         container.textContent =
             "Explanation failed: " + error.message;
 
     } finally {
+        button.disabled = false;
 
-    button.disabled = false;
+        if (shapButton) {
+            shapButton.disabled = false;
+        }
 
-    if (shapButton) {
-        shapButton.disabled = false;
+        button.textContent =
+            "Generate LIME Explanation";
     }
-
-    button.textContent =
-        "Generate LIME Explanation";
-
 }
-}
+
+
+
 
 // ==========================================
 // DYNAMIC SHAP EXPLANATION
@@ -2066,15 +2500,21 @@ async function generateDynamicShap() {
     );
 
     const index = Number(input.value);
+const datasetId = selectedDatasetId;
+const requestId = datasetSelectionRequestId;
+
+const maxIndex = datasetId === "bot_iot"
+    ? 733704
+    : 82331;
 
     if (
         input.value.trim() === "" ||
         !Number.isInteger(index) ||
         index < 0 ||
-        index > 82331
+        index > maxIndex
     ) {
         container.textContent =
-            "Enter a valid record index from 0 to 82331.";
+            `Enter a valid record index from 0 to ${maxIndex}.`;
 
         return;
     }
@@ -2102,11 +2542,17 @@ async function generateDynamicShap() {
                 },
 
                 body: JSON.stringify({
-                    index: index
-                })
+    index: index,
+    dataset_id: datasetId
+})
             }
         );
-
+if (
+    datasetId !== selectedDatasetId ||
+    requestId !== datasetSelectionRequestId
+) {
+    return;
+}
         const features = data.features || [];
 
         const maxWeight = Math.max(
@@ -2281,6 +2727,12 @@ async function generateDynamicShap() {
         `;
 
     } catch (error) {
+               if (
+            datasetId !== selectedDatasetId ||
+            requestId !== datasetSelectionRequestId
+        ) {
+            return;
+        } 
 
         container.textContent =
             "SHAP explanation failed: " + error.message;
@@ -2664,3 +3116,887 @@ window.addEventListener("pageshow", event => {
 // ==========================================
 // END OF USER PROFILE AND LOGOUT
 // ==========================================
+
+
+// ==========================================
+// CSV UPLOAD AND TRAFFIC ANALYSIS
+// ==========================================
+
+let csvPredictionResults = [];
+let analyzedCSVFile = null;
+let analyzedCSVDatasetId = null;
+async function handleCSVUpload(event) {
+
+    event.preventDefault();
+
+    const fileInput = document.getElementById("csv-file");
+
+    const status = document.getElementById("csv-status");
+
+    const resultsPanel = document.getElementById("csv-results");
+
+    const button = document.getElementById("csv-analyze-btn");
+
+    resultsPanel.hidden = true;
+
+    csvPredictionResults = [];
+
+    const file = fileInput.files[0];
+
+    if (!file) {
+        status.textContent = "Please select a CSV file.";
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+        status.textContent = "Only CSV files are supported.";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        status.textContent = "Maximum file size is 5 MB.";
+        return;
+    }
+
+    const datasetId = selectedDatasetId;
+const requestId = datasetSelectionRequestId;
+
+const formData = new FormData();
+
+formData.append("file", file);
+formData.append("dataset_id", datasetId);
+
+    button.disabled = true;
+
+    button.textContent = "Analyzing...";
+
+    status.textContent = "Processing uploaded network traffic...";
+
+    try {
+
+        const response = await authenticatedFetch(
+            "/api/predict-csv",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(
+                data.message || "CSV analysis failed."
+            );
+        }
+
+        if (
+    datasetId !== selectedDatasetId ||
+    requestId !== datasetSelectionRequestId
+) {
+    return;
+}
+
+csvPredictionResults = data.results;
+analyzedCSVFile = file;
+analyzedCSVDatasetId = datasetId;
+
+document.getElementById("csv-xai-index").max =
+    data.total_records;
+
+document.getElementById("csv-xai-index").value = 1;
+
+document.getElementById("csv-xai-result").textContent = "";
+
+        document.getElementById("csv-total").textContent =
+            data.total_records;
+
+        document.getElementById("csv-normal").textContent =
+            data.normal_count;
+
+        document.getElementById("csv-attacks").textContent =
+            data.attack_count;
+
+        document.getElementById("csv-high").textContent =
+            data.severity_counts.High || 0;
+
+        document.getElementById("csv-input-type").textContent =
+            `Input: ${data.input_type} | Features: ${data.feature_count}`;
+
+        const tbody = document.getElementById("csv-results-body");
+
+        tbody.innerHTML = data.results.map(record => {
+
+            const severity = String(record.severity).toLowerCase();
+
+            const severityClass = [
+                "low", "medium", "high"
+            ].includes(severity) ? severity : "unknown";
+
+            return `
+                <tr>
+
+                    <td>${record.index + 1}</td>
+
+                    <td class="${
+                        record.prediction === "Attack"
+                            ? "csv-attack"
+                            : "csv-normal"
+                    }">
+                        ${escapeHTML(record.prediction)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(record.attack_category)}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            record.confidence_percentage
+                        ).toFixed(2)}%
+                    </td>
+
+                    <td>
+                        <span class="csv-severity ${severityClass}">
+                            ${escapeHTML(record.severity)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(record.recommendation)}
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("");
+
+        resultsPanel.hidden = false;
+
+        status.textContent =
+            `Analysis completed successfully. ${data.total_records} records processed.`;
+
+    } catch (error) {
+
+        status.textContent = "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Analyze Uploaded Traffic";
+
+    }
+
+}
+
+
+// ==========================================
+// DOWNLOAD CSV ANALYSIS REPORT
+// ==========================================
+
+function downloadCSVReport() {
+
+    if (!csvPredictionResults.length) {
+        return;
+    }
+
+    const headers = [
+        "Record",
+        "Prediction",
+        "Attack Category",
+        "Confidence (%)",
+        "Severity",
+        "Recommendation"
+    ];
+
+    function csvValue(value) {
+
+        let text = String(value ?? "");
+
+        if (/^\s*[=+\-@]/.test(text)) {
+            text = "'" + text;
+        }
+
+        return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    const rows = csvPredictionResults.map(record => [
+        record.index + 1,
+        record.prediction,
+        record.attack_category,
+        record.confidence_percentage,
+        record.severity,
+        record.recommendation
+    ]);
+
+    const content = [headers, ...rows]
+        .map(row => row.map(csvValue).join(","))
+        .join("\r\n");
+
+    const blob = new Blob(
+        ["\uFEFF", content],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "NIDS_Traffic_Analysis.csv";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+}
+
+
+// ==========================================
+// INITIALIZE CSV UPLOAD
+// ==========================================
+
+function initializeCSVUpload() {
+
+    const form = document.getElementById("csv-upload-form");
+
+    const downloadButton =
+        document.getElementById("csv-download-btn");
+
+    if (form) {
+        form.addEventListener("submit", handleCSVUpload);
+    }
+
+    if (downloadButton) {
+        downloadButton.addEventListener(
+            "click",
+            downloadCSVReport
+        );
+    }
+
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeCSVUpload
+    );
+
+} else {
+
+    initializeCSVUpload();
+
+}
+
+// ==========================================
+// EXPLAIN UPLOADED NETWORK RECORDS
+// ==========================================
+
+async function explainCSVRecord(method) {
+
+    const result = document.getElementById("csv-xai-result");
+
+    const shapButton = document.getElementById("csv-shap-btn");
+
+    const limeButton = document.getElementById("csv-lime-btn");
+
+    const uploadButton = document.getElementById("csv-analyze-btn");
+
+    const index = Number(
+        document.getElementById("csv-xai-index").value
+    ) - 1;
+
+    if (!analyzedCSVFile || !csvPredictionResults.length) {
+
+        result.textContent = "Analyze a CSV file first.";
+
+        return;
+    }
+
+    if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= csvPredictionResults.length
+    ) {
+
+        result.textContent = "Enter a valid record number.";
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", analyzedCSVFile);
+    formData.append("dataset_id", analyzedCSVDatasetId);
+
+    formData.append("index", index);
+
+    formData.append("method", method);
+
+    shapButton.disabled = true;
+
+    limeButton.disabled = true;
+
+    uploadButton.disabled = true;
+
+    result.textContent =
+        `Generating ${method.toUpperCase()} explanation...`;
+
+    try {
+
+        const response = await authenticatedFetch(
+            "/api/explain-csv",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+
+            throw new Error(
+                data.message || "Explanation failed."
+            );
+        }
+
+        const maxWeight = Math.max(
+            ...data.features.map(
+                item => Math.abs(item.weight)
+            ),
+            0.000001
+        );
+
+        result.innerHTML = `
+
+            <h3>${escapeHTML(data.method)} Explanation</h3>
+
+            <p>Record Number: ${data.index + 1}</p>
+
+            <p>
+                Prediction:
+                <strong>${escapeHTML(data.prediction)}</strong>
+            </p>
+
+            <p>
+                Attack Probability:
+                ${data.attack_probability_percentage}%
+            </p>
+
+            <p>
+                Confidence:
+                ${data.confidence_percentage}%
+            </p>
+
+            <h3>Feature Contributions</h3>
+
+            <p class="csv-attack">Red: Supports Attack</p>
+
+            <p class="csv-normal">Green: Supports Normal</p>
+
+            ${data.features.map(item => {
+
+                const weight = Number(item.weight);
+
+                const width =
+                    Math.abs(weight) / maxWeight * 100;
+
+                const color = weight > 0
+                    ? "#ff657d"
+                    : weight < 0
+                        ? "#37d6a0"
+                        : "#94a3b8";
+
+                return `
+
+                    <div class="csv-xai-feature">
+
+                        <div class="csv-xai-label">
+
+                            <span>
+                                ${escapeHTML(item.feature)}
+                            </span>
+
+                            <strong style="color:${color}">
+                                ${weight.toFixed(6)}
+                            </strong>
+
+                        </div>
+
+                        <div class="csv-xai-track">
+
+                            <div style="
+                                width:${width}%;
+                                background:${color};
+                                height:100%;
+                                border-radius:5px;
+                            "></div>
+
+                        </div>
+
+                        <small>
+                            ${escapeHTML(item.direction)}
+                        </small>
+
+                    </div>
+
+                `;
+
+            }).join("")}
+
+            <p>
+                This explanation describes the binary
+                Random Forest prediction, not the
+                multiclass attack category.
+            </p>
+
+        `;
+
+    } catch (error) {
+
+        result.textContent = "Error: " + error.message;
+
+    } finally {
+
+        shapButton.disabled = false;
+
+        limeButton.disabled = false;
+
+        uploadButton.disabled = false;
+
+    }
+
+}
+
+function initializeCSVExplainability() {
+
+    document.getElementById("csv-shap-btn")
+        ?.addEventListener("click", () => {
+            explainCSVRecord("shap");
+        });
+
+    document.getElementById("csv-lime-btn")
+        ?.addEventListener("click", () => {
+            explainCSVRecord("lime");
+        });
+
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeCSVExplainability
+    );
+
+} else {
+
+    initializeCSVExplainability();
+
+}
+
+// ==========================================
+// NETWORK RECORD NAVIGATION
+// ==========================================
+
+function initializeRecordNavigation() {
+
+    const input = document.getElementById("row-index");
+
+    if (!input) return;
+
+    const getMaximum = () => Number(input.max || 82331);
+
+    function currentIndex() {
+
+        const value = Number(input.value);
+
+        return Number.isInteger(value)
+            ? Math.max(0, Math.min(getMaximum(), value))
+            : 0;
+    }
+
+    document.getElementById("nids-prev-record")
+        ?.addEventListener("click", () => {
+
+            input.value = Math.max(0, currentIndex() - 1);
+
+        });
+
+    document.getElementById("nids-next-record")
+        ?.addEventListener("click", () => {
+
+            input.value = Math.min(
+                getMaximum(),
+                currentIndex() + 1
+            );
+
+        });
+
+    document.getElementById("nids-random-record")
+        ?.addEventListener("click", () => {
+
+            input.value = Math.floor(
+                Math.random() * (getMaximum() + 1)
+            );
+
+        });
+
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeRecordNavigation
+    );
+
+} else {
+
+    initializeRecordNavigation();
+
+}
+
+// ==========================================
+// MULTI-DATASET SELECTION
+// ==========================================
+
+let selectedDatasetId = "unsw";
+let selectedDatasetStats = null;
+let datasetSelectionRequestId = 0;
+
+async function initializeDatasetSelector() {
+
+    const selector = document.getElementById(
+        "dataset-select"
+    );
+
+    const status = document.getElementById(
+        "dataset-status"
+    );
+
+    if (!selector || !status) return;
+
+    try {
+
+        const response = await authenticatedFetch(
+            "/api/datasets"
+        );
+
+        if (!response.ok) {
+            throw new Error("Dataset API failed");
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success") {
+            throw new Error("Unable to load datasets");
+        }
+
+        selector.replaceChildren();
+
+        data.datasets.forEach(dataset => {
+
+            const option = document.createElement(
+                "option"
+            );
+
+            option.value = dataset.id;
+            option.textContent = dataset.name;
+            option.disabled = !dataset.available;
+
+            selector.appendChild(option);
+
+        });
+
+        selector.value = data.default_dataset;
+
+        selector.addEventListener(
+            "change",
+            async function () {
+
+                await loadSelectedDataset(
+                    this.value
+                );
+
+            }
+        );
+
+        await loadSelectedDataset(
+            selector.value
+        );
+
+        selector.disabled = false;
+
+    } catch (error) {
+
+        status.textContent =
+            "Unable to load datasets";
+
+        status.style.color = "#f87171";
+
+        console.error(error);
+
+    }
+}
+
+
+async function loadSelectedDataset(datasetId) {
+
+    const requestId = ++datasetSelectionRequestId;
+
+    const status = document.getElementById(
+        "dataset-status"
+    );
+
+    const summary = document.getElementById(
+        "dataset-summary"
+    );
+
+    status.textContent = "Loading statistics...";
+    status.style.color = "#94a3b8";
+    summary.textContent = "";
+
+    try {
+
+        const response = await authenticatedFetch(
+            `/api/datasets/${encodeURIComponent(datasetId)}/stats`
+        );
+
+        if (!response.ok) {
+            throw new Error("Statistics API failed");
+        }
+
+        const data = await response.json();
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        if (data.status !== "success") {
+            throw new Error("Unable to load statistics");
+        }
+
+        selectedDatasetId = datasetId;
+        updatePredictionDatasetUI(datasetId);
+        selectedDatasetStats = data;
+
+        status.textContent =
+            "Dataset preview loaded";
+
+        status.style.color = "#34d399";
+
+        const details = [
+    `Records: $DIL0`,
+    `Features: $DIL1`,
+    `Categories: $DIL2`,
+    `Normal: $DIL3`,
+    `Attack: $DIL4`,
+    `Prediction model: $DIL5 Random Forest`
+];
+
+        summary.replaceChildren();
+
+        details.forEach(detail => {
+
+            const line = document.createElement("div");
+
+            line.textContent = detail;
+
+            summary.appendChild(line);
+
+        });
+
+        console.log(
+            "Selected dataset preview:",
+            selectedDatasetStats
+        );
+
+        // Refresh Overview cards and charts
+                // Refresh all dataset-specific modules
+
+        await loadOverview(datasetId);
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        await loadTrafficCharts(datasetId);
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        await loadMetrics(datasetId);
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        await loadModelComparison();
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        await loadTrafficTable();
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        updateXAIReports(datasetId);
+
+        await loadExplanation();
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        status.textContent = "Dataset modules loaded";
+        status.style.color = "#34d399";
+        
+    } catch (error) {
+
+        if (requestId !== datasetSelectionRequestId) {
+            return;
+        }
+
+        selectedDatasetStats = null;
+
+        status.textContent =
+            "Dataset statistics unavailable";
+
+        status.style.color = "#f87171";
+
+        console.error(error);
+
+    }
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeDatasetSelector
+);
+
+function updatePredictionDatasetUI(datasetId) {
+
+    const totalRecords = datasetId === "bot_iot"
+        ? 733705
+        : 82332;
+
+    const maximum = totalRecords - 1;
+
+    const input = byId("row-index");
+
+    if (input) {
+
+        input.max = String(maximum);
+
+        const current = Number(input.value);
+
+        if (
+            !Number.isInteger(current) ||
+            current < 0 ||
+            current > maximum
+        ) {
+            input.value = "0";
+        }
+    }
+
+    setText(
+        "prediction-record-count",
+        formatNumber(totalRecords)
+    );
+
+    setText(
+        "prediction-index-range",
+        `Select any network record from 0 to ${maximum}.`
+    );
+
+    const result = byId("prediction-result");
+
+    if (result) {
+        result.textContent =
+            "Select a record and run intrusion detection.";
+    }
+}
+function downloadActiveComparison() {
+
+    const datasetId = selectedDatasetId;
+
+    const task = datasetId === "bot_iot"
+        ? byId("comparison-task")?.value || "binary"
+        : "binary";
+
+    window.location.href =
+        `/api/model-comparison/download?dataset=${encodeURIComponent(datasetId)}&task=${encodeURIComponent(task)}`;
+}
+
+function updateXAIReports(datasetId) {
+
+    const isBot = datasetId === "bot_iot";
+        setText(
+        "dynamic-xai-range",
+        isBot
+            ? "Available test record indices: 0–733704."
+            : "Available test record indices: 0–82331."
+    );
+
+    const shapImage = byId("static-shap-image");
+    const limeImage = byId("static-lime-image");
+    const limeLink = byId("static-lime-link");
+    const input = byId("dynamic-xai-index");
+    const result = byId("dynamic-xai-result");
+
+    if (shapImage) {
+        shapImage.src = isBot
+            ? "/api/xai/bot_iot/shap_summary.png"
+            : "/api/xai/shap_summary_new.png";
+    }
+
+    if (limeImage) {
+        limeImage.src = isBot
+            ? "/api/xai/bot_iot/lime_attack.png"
+            : "/api/xai/lime_explanation_new.png";
+    }
+
+    if (limeLink) {
+        limeLink.href = isBot
+            ? "/api/xai/bot_iot/lime_attack.html"
+            : "/api/xai/lime_explanation_new.html";
+    }
+
+    if (input) {
+
+        input.max = isBot ? "733704" : "82331";
+        input.value = "0";
+    }
+
+    if (result) {
+        result.textContent = "";
+    }
+
+    setText(
+        "static-shap-note",
+        isBot
+            ? "SHAP contributions across 100 sampled BoT-IoT records."
+            : "SHAP contributions across 50 sampled UNSW-NB15 records."
+    );
+
+    setText(
+        "static-lime-note",
+        isBot
+            ? "Precomputed LIME explanation for a BoT-IoT attack record."
+            : "Precomputed LIME explanation for UNSW-NB15 record 0."
+    );
+}
