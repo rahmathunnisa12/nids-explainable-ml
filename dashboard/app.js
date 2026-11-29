@@ -3795,12 +3795,12 @@ async function loadSelectedDataset(datasetId) {
         status.style.color = "#34d399";
 
         const details = [
-    `Records: $DIL0`,
-    `Features: $DIL1`,
-    `Categories: $DIL2`,
-    `Normal: $DIL3`,
-    `Attack: $DIL4`,
-    `Prediction model: $DIL5 Random Forest`
+    `Records: ${Number(data.total_records).toLocaleString()}`,
+    `Features: ${data.features}`,
+    `Categories: ${data.category_count}`,
+    `Normal: ${Number(data.normal_records).toLocaleString()}`,
+    `Attack: ${Number(data.attack_records).toLocaleString()}`,
+    "Prediction model: Random Forest"
 ];
 
         summary.replaceChildren();
