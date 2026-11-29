@@ -119,7 +119,26 @@
 </div>
 
 <!-- END OF USER PROFILE -->
-    </aside>
+<!-- DATASET SELECTION -->
+<div class="dataset-selector-card">
+
+    <label for="dataset-select">
+        Active Dataset
+    </label>
+
+    <select id="dataset-select" disabled>
+        <option value="unsw">UNSW-NB15</option>
+        <option value="bot_iot">BoT-IoT</option>
+    </select>
+
+    <div id="dataset-status">
+        Loading datasets...
+    </div>
+
+    <div id="dataset-summary"></div>
+
+</div>   
+</aside>
 
 
     <!-- MAIN CONTENT -->
@@ -270,30 +289,87 @@
                 </div>
 
 
-                <form id="prediction-form" class="form-grid">
+            
+<form id="prediction-form" class="nids-analysis-form">
 
-                    <div class="form-group">
-                        <label for="row-index">Test Record Index</label>
+    <div class="nids-dataset-info">
 
-                        <input
-                            type="number"
-                            id="row-index"
-                            name="index"
-                            min="0"
-                            value="0"
-                            required
-                        >
+        <div>
+            <small>ACTIVE DATASET</small>
+            <h3>UNSW-NB15</h3>
+        </div>
 
-                        <small>Enter an index from 0 to 82331 for the current dataset.</small>
-                    </div>
+        <div>
+            <small>AVAILABLE RECORDS</small>
+            
+            <h3 id="prediction-record-count">82,332</h3>
+        </div>
 
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">
-                            Analyze Traffic
-                        </button>
-                    </div>
+        <div>
+            <small>MODEL</small>
+            <h3>Random Forest</h3>
+        </div>
 
-                </form>
+    </div>
+
+    <div class="nids-record-selection">
+
+        <label for="row-index">
+            Test Record Index
+        </label>
+
+        <input
+            type="number"
+            id="row-index"
+            name="index"
+            min="0"
+            max="82331"
+            value="0"
+            required
+        >
+<small id="prediction-index-range">
+    Select any network record from 0 to 82331.
+</small>
+
+    </div>
+
+    <div class="nids-record-controls">
+
+        <button
+            type="button"
+            class="btn btn-secondary"
+            id="nids-prev-record"
+        >
+            ← Previous
+        </button>
+
+        <button
+            type="button"
+            class="btn btn-secondary"
+            id="nids-next-record"
+        >
+            Next →
+        </button>
+
+        <button
+            type="button"
+            class="btn btn-secondary"
+            id="nids-random-record"
+        >
+            Random Record
+        </button>
+
+        <button
+            type="submit"
+            class="btn btn-primary"
+        >
+            Analyze Traffic
+        </button>
+
+    </div>
+
+</form>
+
 
                 <div id="prediction-result" class="prediction-result">
                     <div class="empty-state">
@@ -302,6 +378,163 @@
                 </div>
 
             </article>
+
+<!-- CSV TRAFFIC ANALYSIS -->
+
+<article class="panel csv-upload-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Upload Network Traffic</h3>
+            <p>Analyze custom network traffic using AI and ML.</p>
+        </div>
+    </div>
+
+    <form id="csv-upload-form">
+
+        <div class="csv-upload-area">
+
+            <h3>Upload Traffic Dataset</h3>
+
+            <p>Supports raw and processed UNSW-NB15 CSV files.</p>
+
+            <input
+                type="file"
+                id="csv-file"
+                accept=".csv"
+                required
+            >
+
+            <small>
+                Maximum 5 MB and 1,000 records per upload.
+            </small>
+
+        </div>
+
+        <button
+            type="submit"
+            id="csv-analyze-btn"
+            class="btn btn-primary"
+        >
+            Analyze Uploaded Traffic
+        </button>
+
+    </form>
+
+    <p id="csv-status" role="status"></p>
+
+    <div id="csv-results" hidden>
+
+        <div class="csv-stats">
+
+            <div class="csv-stat">
+                <span>Total Records</span>
+                <strong id="csv-total">0</strong>
+            </div>
+
+            <div class="csv-stat csv-normal">
+                <span>Normal Traffic</span>
+                <strong id="csv-normal">0</strong>
+            </div>
+
+            <div class="csv-stat csv-attack">
+                <span>Detected Attacks</span>
+                <strong id="csv-attacks">0</strong>
+            </div>
+
+            <div class="csv-stat csv-attack">
+                <span>High Severity</span>
+                <strong id="csv-high">0</strong>
+            </div>
+
+        </div>
+
+        <p id="csv-input-type"></p>
+
+        <div class="table-wrapper csv-table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Record</th>
+                        <th>Prediction</th>
+                        <th>Attack Category</th>
+                        <th>Confidence</th>
+                        <th>Severity</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+
+                <tbody id="csv-results-body"></tbody>
+
+            </table>
+
+        </div>
+
+        <button
+            type="button"
+            id="csv-download-btn"
+            class="btn btn-secondary"
+        >
+            Download Analysis Report
+        </button>
+
+<!-- UPLOADED RECORD EXPLAINABLE AI -->
+
+<div class="csv-xai-panel">
+
+    <h3>Explain Uploaded Traffic</h3>
+
+    <p>Understand why the model classified a network record.</p>
+
+    <div class="form-group">
+
+        <label for="csv-xai-index">
+            Uploaded Record Number
+        </label>
+
+        <input
+            type="number"
+            id="csv-xai-index"
+            min="1"
+            value="1"
+        >
+
+        <small>
+            Enter a record number from the uploaded results table.
+        </small>
+
+    </div>
+
+    <button
+        type="button"
+        id="csv-shap-btn"
+        class="btn btn-primary"
+    >
+        Generate SHAP Explanation
+    </button>
+
+    <button
+        type="button"
+        id="csv-lime-btn"
+        class="btn btn-secondary"
+    >
+        Generate LIME Explanation
+    </button>
+
+    <div id="csv-xai-result" role="status"></div>
+
+</div>
+
+<!-- END UPLOADED RECORD EXPLAINABLE AI -->
+
+
+    </div>
+
+</article>
+
+<!-- END CSV TRAFFIC ANALYSIS -->
 
         </section>
 
@@ -421,6 +654,40 @@
                         <p>Compare the available machine learning algorithms.</p>
                     </div>
                 </div>
+                <div style="margin-bottom:20px;">
+
+    <label for="comparison-task">
+        Classification Type
+    </label>
+
+    <select id="comparison-task"
+            onchange="loadModelComparison()"
+            style="padding:10px;
+                   margin:10px;
+                   border-radius:8px;
+                   background:#111827;
+                   color:white;
+                   border:1px solid #334155;">
+
+        <option value="binary">
+            Binary Classification
+        </option>
+
+        <option value="multiclass">
+            Multiclass Classification
+        </option>
+
+    </select>
+
+    <button class="btn btn-primary"
+            onclick="downloadActiveComparison()">
+        Download CSV
+    </button>
+
+    <p id="comparison-dataset-note"
+       class="note"></p>
+
+</div>
 
                 <div id="model-comparison-container">
                     <div class="empty-state">
@@ -495,12 +762,12 @@
         </div>
     </div>
 
-    <p>
-        Feature contributions across 50 sampled
-        test records using the binary Random Forest model.
-    </p>
+    <p id="static-shap-note">
+    SHAP contributions across 50 sampled UNSW-NB15 records.
+</p>
 <img
-    src="/api/xai/shap_summary_new.png"
+    id="static-shap-image"
+src="/api/xai/shap_summary_new.png"
     alt="SHAP Summary Plot"
     loading="lazy"
     style="display:block;
@@ -585,10 +852,10 @@
 </button>
     </div>
 
-    <p class="note">
-        Available test record indices: 0–82331.
-        Explanations are generated on demand.
-    </p>
+    <p class="note" id="dynamic-xai-range">
+    Available test record indices: 0–82331.
+    Explanations are generated on demand.
+</p>
 
     <div id="dynamic-xai-result"
          aria-live="polite">
@@ -611,14 +878,13 @@
         </div>
     </div>
 
-    <p>
-        Local explanation of binary classification
-        for test record index 0.
-    </p>
-
+   <p id="static-lime-note">
+    Precomputed LIME explanation for UNSW-NB15 record 0.
+</p>
     
     <img
-    src="/api/xai/lime_explanation_new.png"
+    id="static-lime-image"
+src="/api/xai/lime_explanation_new.png"
     alt="LIME Explanation"
     loading="lazy"
     style="display:block;
@@ -634,7 +900,8 @@
     <br><br>
 
     <a
-        href="/api/xai/lime_explanation_new.html"
+        id="static-lime-link"
+href="/api/xai/lime_explanation_new.html"
         target="_blank"
         rel="noopener noreferrer"
         class="btn btn-primary"
@@ -643,9 +910,9 @@
     </a>
 
     <p class="note">
-        Previously generated explanation for record 0.
-        This report does not change with new predictions.
-    </p>
+    This precomputed report does not change
+    with individual predictions.
+</p>
 </article>
         </section>
 
@@ -753,7 +1020,7 @@
                                 <th>Confidence</th>
                             </tr>
                         </thead>
-
+<th>Dataset</th>
                         <tbody id="history-body">
                             <tr>
                                 <td colspan="5">No prediction history available.</td>
